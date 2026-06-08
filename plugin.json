@@ -1,0 +1,10 @@
+{
+  "name": "Decky-Speedhack",
+  "author": "BetmanSmall",
+  "description": "Изменяет скорость течения времени в играх",
+  "version": "0.1.0",
+  "flags": [
+    "root"
+  ],
+  "api_version": 2
+}
