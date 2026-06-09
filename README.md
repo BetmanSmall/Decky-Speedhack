@@ -2,131 +2,117 @@
 
 *Read this in other languages: [Русский](#русский)*
 
-A powerful **Decky Loader** plugin for the Steam Deck that allows you to change the speed of time (Speedhack) in games directly from the overlay or **via hotkeys**. You can speed up or slow down gameplay **in real-time**.
+<table>
+  <tr>
+    <td width="70%">
+      Decky-Speedhack is a plugin for the Steam Deck (via Decky Loader) that allows you to change the speed of time in your games. You can speed up or slow down gameplay in real-time, either from the plugin menu or by binding custom physical hotkeys.
+      <br><br>
+      <b>Disclaimer:</b> Use this plugin at your own risk. The author assumes no responsibility for bans or account suspensions in online or multiplayer games. Please use it only in single-player games.
+    </td>
+    <td width="30%">
+      <video src="./video.mp4" width="100%"></video>
+    </td>
+  </tr>
+</table>
 
-⚠️ **DISCLAIMER:** 
-*By using this plugin, you do so entirely at your own risk. The author assumes no responsibility for bans or account suspensions in online or multiplayer games. Please use the speedhack only in single-player or offline games!*
+## Installation
 
-🔗 **GitHub Repository:** [https://github.com/BetmanSmall/Decky-Speedhack](https://github.com/BetmanSmall/Decky-Speedhack)
+You can install the plugin directly from the Decky Plugin Store.
 
-## 🚀 Key Features
+> **Note:** If you plan to use the speedhack with Windows games running through Proton, you **must** also install the custom [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) compatibility layer.
 
-- **Real-Time Speed Adjustment**: No need to restart the game to change the speed multiplier! The speed is updated instantly via shared memory or IPC signals.
-- **Global Hotkeys**: Bind any physical keyboard key (e.g., F1, F5, PageDown) to a specific speed multiplier.
-  - **Steam Deck Lifehack**: You can assign the back grips (L4/R4) or trackpads to keyboard keys (via Steam Input) to change the speedhack directly from your Steam Deck gamepad!
-- **Dynamic Presets**: Create and save custom preset buttons for each game individually.
-- **Smart Auto-Detection**: The plugin automatically detects whether a game is native or running through Proton and suggests the optimal launch mode.
-- **Launch Options Manager**: The plugin automatically and safely modifies Steam `Launch Options`, altering them only when necessary and carefully restoring their original state when turned off.
+## How to Use
 
-## ⚙️ Two Operating Modes
+The plugin automatically detects the game's compatibility layer and chooses one of two injection methods:
 
-The plugin automatically determines the optimal operating mode based on the compatibility layer used:
+### 1. Native Linux Games & Emulators (LD_PRELOAD)
+Works out of the box.
+- Open the Decky overlay in-game and go to Speedhack.
+- Toggle "Enable Speedhack".
+- **Important:** You must restart the game the very first time you enable this to apply the necessary launch options.
 
-### 1. Steam Linux Runtime (Native Linux games and emulators) — **WORKS OUT OF THE BOX!**
-- **Safe Mode (LD_PRELOAD)**: Works for native games and emulators.
-- **Requires no additional installation!** The mode works "out of the box" thanks to the library built into the plugin.
-- A one-time game restart is required when enabling it for the very first time to apply the launch options.
+### 2. Windows Games (Proton)
+For Proton games, standard LD_PRELOAD does not always work. This plugin integrates with a specialized compatibility layer.
+- **Mandatory Requirement:** You must install [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) on your Steam Deck.
+- After installing, go to your game's Properties -> Compatibility and force the use of `Proton-SpeedHack`.
+- Launch the game. Once inside, the default toggle key for the Proton-SpeedHack layer is **Page Down**.
 
-### 2. Proton-SpeedHack (Windows games via Proton) — **REQUIRES ADDITIONAL INSTALLATION**
-- Since Windows games running through Proton do not always react to the classic `LD_PRELOAD`, this mode uses POSIX signals (`SIGUSR1`) to interact directly with the Proton subsystem.
-- **MANDATORY INSTALLATION:** For this mode to work, you must **separately install the compatibility layer** [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) strictly following their GitHub instructions. 
-- After installation, select `Proton-SpeedHack` in the "Compatibility" settings of a specific game in Steam, and the plugin will automatically detect it!
+### Setting up Hotkeys
+1. In the plugin menu, add a new speed preset.
+2. Click the keyboard icon next to it.
+3. Press any physical button on your keyboard (or a Steam Deck button mapped to a keyboard key via Steam Input) to bind it.
+4. Pressing that key in-game will instantly change the time scale.
 
-## 🧪 Tested Games
+## Tested Games
 
-**Steam Linux Runtime (LD_PRELOAD) Mode:**
-- ✅ **Working:** Factorio, Civilization V, Civilization VI
-- ❌ **Not Working:** Brotato (Attempts were made, but it didn't work)
+**Native (LD_PRELOAD) Mode:**
+- Working: Factorio, Civilization V, Civilization VI
+- Not Working: Brotato
 
-**Proton-SpeedHack Mode:**
-- ✅ **Working:** The Lord of the Rings: War of the Ring, The Settlers 5: Heritage of Kings
+**Proton Mode:**
+- Working: The Lord of the Rings: War of the Ring, The Settlers 5: Heritage of Kings
 
-> 🗣️ **Help the Community!** We kindly ask you to share your experience. If you test the speedhack with other games (whether it works or not), please let us know or open an issue on GitHub so we can expand this list!
-
-## 🎮 How to Use the Plugin
-
-1. Open the Decky overlay in any game and navigate to **Speedhack**.
-2. If launching the game for the first time, turn on the "Enable Speedhack" toggle.
-3. Add a new preset or select the desired speed using the slider.
-4. **Hotkeys:** In the presets block, click on the keyboard icon `[⌨️]` next to a preset. The plugin will enter key-wait mode — press a physical button on your keyboard or a mapped button on the Steam Deck.
-5. Done! You can now press this button in-game to instantly change the speed.
-
-## 🛠️ Installation and Build (For Developers)
-
-Installation from source is done directly on the Steam Deck:
-```bash
-git clone https://github.com/BetmanSmall/Decky-Speedhack.git
-cd Decky-Speedhack
-chmod +x deploy.sh
-./deploy.sh
-```
+If you test the speedhack with other games, please let us know or open an issue on GitHub!
 
 ---
-> 👨‍💻 **Information for Developers:** All detailed information regarding the plugin's technical architecture, frontend, backend, and C-hooks is located in a separate file: [DEVELOPMENT.md](./DEVELOPMENT.md).
+*For technical architecture and development details, see [DEVELOPMENT.md](./DEVELOPMENT.md).*
 
 ---
 ---
 
 # Русский
 
-Мощный плагин для **Decky Loader** (Steam Deck), который позволяет изменять скорость течения времени (Speedhack) в играх прямо из оверлея или **с помощью горячих клавиш**. Вы можете как ускорять, так и замедлять игровой процесс **в реальном времени**.
+<table>
+  <tr>
+    <td width="70%">
+      Decky-Speedhack — это плагин для Steam Deck (Decky Loader), который позволяет изменять скорость течения времени в играх. Вы можете ускорять или замедлять игровой процесс в реальном времени через меню плагина или с помощью назначенных горячих клавиш.
+      <br><br>
+      <b>Внимание:</b> Используйте плагин на свой страх и риск. Автор не несет ответственности за баны в онлайн-играх. Пожалуйста, используйте спидхак только в одиночном режиме.
+    </td>
+    <td width="30%">
+      <video src="./video.mp4" width="100%"></video>
+    </td>
+  </tr>
+</table>
 
-⚠️ **ОТКАЗ ОТ ОТВЕТСТВЕННОСТИ:** 
-*Используя этот плагин, вы делаете это на свой страх и риск. Автор плагина не несет никакой ответственности за блокировки или баны ваших аккаунтов в онлайн или мультиплеерных играх. Пожалуйста, используйте спидхак только в одиночных или оффлайн играх!*
+## Установка
 
-🔗 **GitHub репозиторий:** [https://github.com/BetmanSmall/Decky-Speedhack](https://github.com/BetmanSmall/Decky-Speedhack)
+Рекомендуемый способ — установка напрямую из встроенного магазина Decky Plugin Store.
 
-## 🚀 Основные возможности
+> **Примечание:** Если вы планируете использовать плагин с Windows-играми (через Proton), вам **обязательно** нужно дополнительно установить слой совместимости [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack).
 
-- **Изменение скорости "на лету"**: Больше не нужно перезапускать игру при смене множителя скорости! Скорость меняется мгновенно через разделяемую память или IPC-сигналы.
-- **Глобальные горячие клавиши (Hotkeys)**: Привязывайте любую физическую кнопку клавиатуры (например, F1, F5, PageDown) к конкретному множителю скорости.
-  - **Лайфхак для Steam Deck**: Вы можете назначить задние лепестки (L4/R4) или трекпады на нажатие клавиш клавиатуры (через Steam Input), чтобы менять скорость спидхака прямо с геймпада Steam Deck!
-- **Динамические пресеты**: Создавайте и сохраняйте собственные наборы кнопок-пресетов для каждой игры отдельно.
-- **Умное автоопределение**: Плагин самостоятельно определяет, нативная ли это игра или запущена через Proton, и предлагает оптимальный вариант запуска.
-- **Менеджер параметров запуска**: Плагин самостоятельно и абсолютно безопасно модифицирует параметры запуска Steam-игры (`Launch Options`), подменяя их только когда это необходимо, и бережно восстанавливает их исходное состояние при выключении.
+## Использование
 
-## ⚙️ Два режима работы
+Плагин автоматически определяет тип запущенной игры и выбирает один из двух методов работы:
 
-Плагин автоматически определяет оптимальный режим работы в зависимости от используемой совместимости:
+### 1. Нативные игры и эмуляторы (LD_PRELOAD)
+Работает сразу.
+- Откройте оверлей Decky в игре и перейдите в Speedhack.
+- Включите "Enable Speedhack".
+- **Важно:** При самом первом включении потребуется перезапустить игру, чтобы применились параметры запуска.
 
-### 1. Steam Linux Runtime (Нативные Linux игры и эмуляторы) — **РАБОТАЕТ ИЗ КОРОБКИ!**
-- **Safe Mode (LD_PRELOAD)**: Работает для нативных игр и эмуляторов.
-- **Не требует никаких дополнительных установок!** Режим работает "из коробки" за счет встроенной в плагин библиотеки.
-- Требуется однократный перезапуск игры при самом первом включении для применения параметров запуска.
+### 2. Игры для Windows (через Proton)
+Для игр через Proton классический метод работает не всегда. Поэтому плагин интегрируется со специальным слоем совместимости.
+- **Обязательное требование:** Установите [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) на ваш Steam Deck.
+- Зайдите в свойства нужной игры в Steam -> Совместимость и выберите `Proton-SpeedHack`.
+- Запустите игру. По умолчанию для активации/деактивации спидхака внутри игры используется клавиша **Page Down**.
 
-### 2. Proton-SpeedHack (Windows игры через Proton) — **ТРЕБУЕТ ДОП. УСТАНОВКИ**
-- Так как Windows-игры через Proton не всегда реагируют на классический `LD_PRELOAD`, этот режим использует POSIX-сигналы (`SIGUSR1`) для прямого взаимодействия с подсистемой Proton.
-- **ОБЯЗАТЕЛЬНАЯ УСТАНОВКА:** Чтобы этот режим заработал, вам необходимо **отдельно установить слой совместимости** [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) строго по их инструкции с GitHub. 
-- После установки выберите `Proton-SpeedHack` в настройках "Совместимость" конкретной игры в Steam, и плагин автоматически подхватит его!
+### Настройка горячих клавиш
+1. В меню плагина добавьте нужный пресет скорости.
+2. Нажмите на иконку клавиатуры рядом с пресетом.
+3. Нажмите любую физическую кнопку на клавиатуре (или кнопку Steam Deck, на которую назначена клавиша клавиатуры).
+4. Нажатие этой кнопки в игре будет мгновенно менять скорость.
 
-## 🧪 Протестированные игры
+## Протестированные игры
 
-**Режим Steam Linux Runtime (LD_PRELOAD):**
-- ✅ **Работает:** Factorio, Civilization V, Civilization VI
-- ❌ **Не работает:** Brotato (Были попытки запустить, но пока безуспешно)
+**Нативный режим (LD_PRELOAD):**
+- Работает: Factorio, Civilization V, Civilization VI
+- Не работает: Brotato
 
-**Режим Proton-SpeedHack:**
-- ✅ **Работает:** The Lord of the Rings: War of the Ring, The Settlers 5: Heritage of Kings
+**Режим Proton:**
+- Работает: The Lord of the Rings: War of the Ring, The Settlers 5: Heritage of Kings
 
-> 🗣️ **Помогите сообществу!** Огромная просьба делиться вашим опытом. Если вы протестировали спидхак в других играх (успешно или нет) — пожалуйста, расскажите об этом или откройте Issue на GitHub, чтобы мы могли пополнять этот список!
-
-## 🎮 Как использовать плагин
-
-1. Откройте оверлей Decky в любой игре и перейдите в **Speedhack**.
-2. Если игра запускается впервые, включите тумблер "Включить Speedhack".
-3. Добавьте новый пресет или выберите нужную скорость ползунком.
-4. **Горячие клавиши:** В блоке пресетов нажмите на иконку клавиатуры `[⌨️]` рядом с пресетом. Плагин перейдет в режим ожидания клавиши — нажмите физическую кнопку на клавиатуре или запрограммированную кнопку на Steam Deck.
-5. Готово! Теперь вы можете нажимать эту кнопку в игре для мгновенного изменения скорости.
-
-## 🛠️ Установка и Сборка (Для разработчиков)
-
-Установка из исходников выполняется прямо на Steam Deck:
-```bash
-git clone https://github.com/BetmanSmall/Decky-Speedhack.git
-cd Decky-Speedhack
-chmod +x deploy.sh
-./deploy.sh
-```
+Если вы проверили плагин в других играх — пожалуйста, поделитесь результатами в Issues на GitHub!
 
 ---
-> 👨‍💻 **Информация для разработчиков:** Вся подробная информация по техническому устройству плагина, работе фронтенда, бэкенда и C-хуков вынесена в отдельный файл: [DEVELOPMENT.md](./DEVELOPMENT.md).
+*Подробная информация об архитектуре для разработчиков находится в файле [DEVELOPMENT.md](./DEVELOPMENT.md).*
