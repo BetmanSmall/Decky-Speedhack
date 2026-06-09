@@ -34,6 +34,7 @@ export const translations = {
     language: "Language",
     noGameDesc: "How to use Speedhack:\n1. Open the game's page in your Steam Library.\n2. Enable Speedhack in this menu.\n3. Launch the game and adjust your speed!",
     openGithub: "Open Guide (GitHub)",
+    selectedGame: "Selected Game:",
   },
   ru: {
     warnGetGames: "Speedhack: Не удалось получить активные игры",
@@ -70,5 +71,6 @@ export const translations = {
     language: "Язык",
     noGameDesc: "Как использовать спидхак:\n1. Откройте страницу нужной игры в библиотеке Steam.\n2. Включите здесь спидхак перед её запуском.\n3. Запустите игру и настройте нужную скорость!",
     openGithub: "Открыть инструкцию (GitHub)",
+    selectedGame: "Выбранная игра:",
   }
 };

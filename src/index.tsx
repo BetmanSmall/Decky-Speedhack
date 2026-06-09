@@ -62,7 +62,7 @@ function Content() {
       if (currentApp === "0") {
         const urlMatch = window.location.pathname.match(/\/app\/(\d+)/);
         if (urlMatch) {
-            currentApp = urlMatch[1];
+          currentApp = urlMatch[1];
         }
       }
     } catch (e) {
@@ -77,17 +77,17 @@ function Content() {
           const data = res.result !== undefined ? res.result : res;
           setEnabled(data.enabled || false);
           setSpeed(data.speed_factor || 1.0);
-          
+
           let initialMode = data.mode || "safe";
           if (!data.has_saved_mode) {
-             try {
-                // @ts-ignore
-                const details = window.appDetailsStore?.GetAppDetails(parseInt(currentApp));
-                const compatTool = (details?.strCompatToolName || details?.strCompatToolDisplayName || "").toLowerCase();
-                if (compatTool.includes("proton-speedhack-")) {
-                    initialMode = "proton";
-                }
-             } catch(e) {}
+            try {
+              // @ts-ignore
+              const details = window.appDetailsStore?.GetAppDetails(parseInt(currentApp));
+              const compatTool = (details?.strCompatToolName || details?.strCompatToolDisplayName || "").toLowerCase();
+              if (compatTool.includes("proton-speedhack-")) {
+                initialMode = "proton";
+              }
+            } catch (e) { }
           }
           setMode(initialMode);
           setPresets(data.presets || []);
@@ -98,7 +98,7 @@ function Content() {
       });
 
     fetchActiveGames();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateSettings = async (newEnabled: boolean, newSpeed: number, newMode: string = mode, newPresets: Preset[] = presets) => {
@@ -111,7 +111,7 @@ function Content() {
     // @ts-ignore
     const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
     let currentOptions = details?.strLaunchOptions || "";
-    
+
     let cleanOptions = currentOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so" SPEEDHACK_APPID=\d+/g, "").trim();
     cleanOptions = cleanOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so"[^%]*%command%/g, "").trim();
     cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down/g, "").trim();
@@ -131,7 +131,7 @@ function Content() {
           if (typeof data?.original_launch_options === 'string' && data.original_launch_options !== "") {
             targetOptions = data.original_launch_options;
           }
-        } catch(e) {}
+        } catch (e) { }
       }
     } else if (newMode === "proton") {
       if (newEnabled) {
@@ -144,12 +144,12 @@ function Content() {
           if (typeof data?.original_launch_options === 'string' && data.original_launch_options !== "") {
             targetOptions = data.original_launch_options;
           }
-        } catch(e) {}
+        } catch (e) { }
       }
     }
 
     await call("apply_game_settings", { app_id: appId, enabled: newEnabled, speed_factor: newSpeed, original_launch_options: cleanOptions, mode: newMode, presets: newPresets });
-    
+
     if (newMode === "safe" && newEnabled && !wasEnabled) {
       toaster.toast({
         title: t("toastSafeOnTitle"),
@@ -176,7 +176,7 @@ function Content() {
       const res: any = await call("get_game_settings", { app_id: targetAppId });
       const data = res?.result !== undefined ? res.result : res;
       let originalOptions = data?.original_launch_options;
-      
+
       if (typeof originalOptions !== 'string' || originalOptions === "") {
         // @ts-ignore
         const details = window.appDetailsStore?.GetAppDetails(parseInt(targetAppId));
@@ -188,22 +188,22 @@ function Content() {
         originalOptions = originalOptions.replace(/\s+/g, ' ').trim();
       }
 
-      await call("apply_game_settings", { 
-        app_id: targetAppId, 
-        enabled: false, 
-        speed_factor: 1.0, 
-        original_launch_options: "", 
+      await call("apply_game_settings", {
+        app_id: targetAppId,
+        enabled: false,
+        speed_factor: 1.0,
+        original_launch_options: "",
         mode: data?.mode || "safe",
         delete_settings: true
       });
-      
+
       // @ts-ignore
       window.SteamClient?.Apps?.SetAppLaunchOptions(parseInt(targetAppId), originalOptions);
-      
+
       if (targetAppId === appId) {
         setEnabled(false);
       }
-      
+
       toaster.toast({
         title: t("toastRemovedTitle"),
         body: t("toastRemovedBody"),
@@ -232,182 +232,184 @@ function Content() {
 
   return (
     <>
-    <PanelSection title={t("titleSettings")}>
-      {appId === "0" ? (
-        <PanelSectionRow>
-          <div style={{ padding: '8px 0', textAlign: 'center', color: '#a0a0a0' }}>
-            <div style={{ marginBottom: '12px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
-            <ButtonItem
-              layout="below"
-              onClick={() => Router.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
-            >
-              {t("openGithub")}
-            </ButtonItem>
-          </div>
-        </PanelSectionRow>
-      ) : (
-        <>
+      <PanelSection title={t("titleSettings")}>
+        {appId === "0" ? (
           <PanelSectionRow>
-            <DropdownItem
-              label={t("modeLabel")}
-              description={mode === "safe" ? t("modeSafeDesc") : t("modeProtonDesc")}
-              rgOptions={[
-                { data: "safe", label: t("modeSafe") },
-                { data: "proton", label: t("modeProton") }
-              ]}
-              selectedOption={mode}
-              onChange={(opt: any) => updateSettings(enabled, speed, opt.data)}
-              disabled={enabled}
-            />
+            <div style={{ padding: '8px 0', textAlign: 'center', color: '#a0a0a0' }}>
+              <div style={{ marginBottom: '12px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
+              <ButtonItem
+                layout="below"
+                onClick={() => Router.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
+              >
+                {t("openGithub")}
+              </ButtonItem>
+            </div>
           </PanelSectionRow>
-          <PanelSectionRow>
-            <ToggleField
-              label={t("enableLabel")}
-              checked={enabled}
-              onChange={(val: boolean) => updateSettings(val, speed, mode)}
-            />
-          </PanelSectionRow>
-          <PanelSectionRow>
-            <SliderField
-              label={`${t("speedMultiplier")} ${speed}x`}
-              value={speedToSlider(speed)}
-              min={0}
-              max={54}
-              step={1}
-              showValue={false}
-              onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
-            />
-          </PanelSectionRow>
-
-          {presets.length > 0 && (
+        ) : (
+          <>
             <PanelSectionRow>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-                {presets.map((p, i) => (
-                  <div key={i} style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                    <div style={{ display: 'flex' }}>
-                      <ButtonItem 
-                        layout="below" 
-                        bottomSeparator="none"
-                        // @ts-ignore
-                        style={{ minWidth: '0', padding: '0 16px' }}
-                        onClick={() => updateSettings(enabled, p.speed, mode, presets)}
-                        // @ts-ignore
-                        onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
-                        onSecondaryActionDescription={t("deletePresetDesc")}
-                      >
-                        {p.speed}x
-                      </ButtonItem>
-                    </div>
-                    
-                    <div style={{ display: 'flex' }}>
-                      <ButtonItem 
-                        layout="below" 
-                        bottomSeparator="none"
-                        // @ts-ignore
-                        style={{ minWidth: '0', padding: '0 16px' }}
-                        onClick={() => {
-                          setWaitingKey(i);
-                          toaster.toast({title: t("toastAssignTitle"), body: t("toastAssignBody"), duration: 5000});
-                          call("wait_for_hotkey").then((res: any) => {
-                            const data = res?.result !== undefined ? res.result : res;
-                            if (data?.success && data?.key) {
-                              const newPresets = [...presets];
-                              newPresets[i] = { ...newPresets[i], key: data.key };
-                              updateSettings(enabled, speed, mode, newPresets);
-                              toaster.toast({title: t("toastSuccessTitle"), body: `${t("toastSuccessBody")} ${data.key.replace('KEY_', '')}`, duration: 3000});
-                            } else {
-                              toaster.toast({title: t("toastCancelTitle"), body: t("toastCancelBody"), duration: 2000});
-                            }
-                            setWaitingKey(null);
-                          }).catch(() => setWaitingKey(null));
-                        }}
-                        // @ts-ignore
-                        onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
-                        onSecondaryActionDescription={t("deletePresetDesc")}
-                      >
-                        {waitingKey === i ? '...' : (p.key ? p.key.replace('KEY_', '') : '⌨️')}
-                      </ButtonItem>
-                    </div>
-                  </div>
-                ))}
-                <div style={{ fontSize: '12px', color: '#a0a0a0', marginTop: '4px' }}>
-                  {t("deleteHint")}
-                </div>
+              <DropdownItem
+                label={t("modeLabel")}
+                description={mode === "safe" ? t("modeSafeDesc") : t("modeProtonDesc")}
+                rgOptions={[
+                  { data: "safe", label: t("modeSafe") },
+                  { data: "proton", label: t("modeProton") }
+                ]}
+                selectedOption={mode}
+                onChange={(opt: any) => updateSettings(enabled, speed, opt.data)}
+                disabled={enabled}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <div style={{ padding: '4px 0 8px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center' }}>
+                {t("selectedGame")} {/* @ts-ignore */}
+                <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
             </PanelSectionRow>
-          )}
+            <PanelSectionRow>
+              <ToggleField
+                label={t("enableLabel")}
+                checked={enabled}
+                onChange={(val: boolean) => updateSettings(val, speed, mode)}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <SliderField
+                label={`${t("speedMultiplier")} ${speed}x`}
+                value={speedToSlider(speed)}
+                min={0}
+                max={54}
+                step={1}
+                showValue={false}
+                onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
+              />
+            </PanelSectionRow>
 
-          <PanelSectionRow>
-            <div style={{ display: 'flex', gap: '8px', marginTop: '4px', justifyContent: 'center' }}>
-              <div style={{ display: 'flex' }}>
-                <ButtonItem 
-                  layout="below" 
-                  bottomSeparator="none"
-                  // @ts-ignore
-                  style={{ minWidth: '0', padding: '0 16px' }}
-                  onClick={() => {
-                    if (!presets.find(p => p.speed === speed)) {
-                      const newPresets = [...presets, { speed, key: null }].sort((a,b) => a.speed - b.speed);
-                      updateSettings(enabled, speed, mode, newPresets);
-                    }
-                  }} 
-                >
-                  {t("btnSave")} {speed}x
-                </ButtonItem>
-              </div>
-              {presets.length > 0 && (
+            {presets.length > 0 && (
+              <PanelSectionRow>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                  {presets.map((p, i) => (
+                    <div key={i} style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+                      <div style={{ display: 'flex' }}>
+                        <ButtonItem
+                          layout="below"
+                          bottomSeparator="none"
+                          // @ts-ignore
+                          style={{ minWidth: '0', padding: '0 16px' }}
+                          onClick={() => updateSettings(enabled, p.speed, mode, presets)}
+                          // @ts-ignore
+                          onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
+                          onSecondaryActionDescription={t("deletePresetDesc")}
+                        >
+                          {p.speed}x
+                        </ButtonItem>
+                      </div>
+
+                      <div style={{ display: 'flex' }}>
+                        <ButtonItem
+                          layout="below"
+                          bottomSeparator="none"
+                          // @ts-ignore
+                          style={{ minWidth: '0', padding: '0 16px' }}
+                          onClick={() => {
+                            setWaitingKey(i);
+                            call("wait_for_hotkey").then((res: any) => {
+                              const data = res?.result !== undefined ? res.result : res;
+                              if (data?.success && data?.key) {
+                                const newPresets = [...presets];
+                                newPresets[i] = { ...newPresets[i], key: data.key };
+                                updateSettings(enabled, speed, mode, newPresets);
+                              }
+                              setWaitingKey(null);
+                            }).catch(() => setWaitingKey(null));
+                          }}
+                          // @ts-ignore
+                          onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
+                          onSecondaryActionDescription={t("deletePresetDesc")}
+                        >
+                          {waitingKey === i ? '...' : (p.key ? p.key.replace('KEY_', '') : '⌨️')}
+                        </ButtonItem>
+                      </div>
+                    </div>
+                  ))}
+                  <div style={{ fontSize: '12px', color: '#a0a0a0', marginTop: '4px' }}>
+                    {t("deleteHint")}
+                  </div>
+                </div>
+              </PanelSectionRow>
+            )}
+
+            <PanelSectionRow>
+              <div style={{ display: 'flex', gap: '8px', marginTop: '4px', justifyContent: 'center' }}>
                 <div style={{ display: 'flex' }}>
-                  <ButtonItem 
-                    layout="below" 
+                  <ButtonItem
+                    layout="below"
                     bottomSeparator="none"
                     // @ts-ignore
                     style={{ minWidth: '0', padding: '0 16px' }}
-                    onClick={() => updateSettings(enabled, speed, mode, [])} 
+                    onClick={() => {
+                      if (!presets.find(p => p.speed === speed)) {
+                        const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
+                        updateSettings(enabled, speed, mode, newPresets);
+                      }
+                    }}
                   >
-                    {t("btnDeleteAll")}
+                    {t("btnSave")} {speed}x
                   </ButtonItem>
                 </div>
-              )}
-            </div>
-          </PanelSectionRow>
-        </>
-      )}
-    </PanelSection>
-
-    {activeGames.length > 0 && (
-      <PanelSection title={t("titleActiveMods")}>
-        {activeGames.map((id) => {
-          // @ts-ignore
-          const details = window.appDetailsStore?.GetAppDetails(parseInt(id));
-          const name = details?.strDisplayName || `${t("gameId")} ${id})`;
-          
-          return (
-            <PanelSectionRow key={id}>
-              <ButtonItem
-                layout="below"
-                onClick={() => restoreGame(id)}
-              >
-                {t("btnClear")} {name}
-              </ButtonItem>
+                {presets.length > 0 && (
+                  <div style={{ display: 'flex' }}>
+                    <ButtonItem
+                      layout="below"
+                      bottomSeparator="none"
+                      // @ts-ignore
+                      style={{ minWidth: '0', padding: '0 16px' }}
+                      onClick={() => updateSettings(enabled, speed, mode, [])}
+                    >
+                      {t("btnDeleteAll")}
+                    </ButtonItem>
+                  </div>
+                )}
+              </div>
             </PanelSectionRow>
-          );
-        })}
+          </>
+        )}
       </PanelSection>
-    )}
 
-    <PanelSection>
-      <PanelSectionRow>
-        <DropdownItem
-          label={t("language")}
-          rgOptions={[
-            { data: "en", label: "English" },
-            { data: "ru", label: "Русский" }
-          ]}
-          selectedOption={lang}
-          onChange={(opt: any) => updateLang(opt.data)}
-        />
-      </PanelSectionRow>
-    </PanelSection>
+      {activeGames.length > 0 && (
+        <PanelSection title={t("titleActiveMods")}>
+          {activeGames.map((id) => {
+            // @ts-ignore
+            const details = window.appDetailsStore?.GetAppDetails(parseInt(id));
+            const name = details?.strDisplayName || `${t("gameId")} ${id})`;
+
+            return (
+              <PanelSectionRow key={id}>
+                <ButtonItem
+                  layout="below"
+                  onClick={() => restoreGame(id)}
+                >
+                  {t("btnClear")} {name}
+                </ButtonItem>
+              </PanelSectionRow>
+            );
+          })}
+        </PanelSection>
+      )}
+
+      <PanelSection>
+        <PanelSectionRow>
+          <DropdownItem
+            label={t("language")}
+            rgOptions={[
+              { data: "en", label: "English" },
+              { data: "ru", label: "Русский" }
+            ]}
+            selectedOption={lang}
+            onChange={(opt: any) => updateLang(opt.data)}
+          />
+        </PanelSectionRow>
+      </PanelSection>
     </>
   );
 }
@@ -417,6 +419,6 @@ export default definePlugin(() => {
     name: "Speedhack",
     content: <Content />,
     icon: <FaTachometerAlt />,
-    onDismount() {},
+    onDismount() { },
   };
 });

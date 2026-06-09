@@ -280,8 +280,6 @@ class Plugin:
         self.waiting_for_key = True
         self.last_pressed_key = None
         for _ in range(100):
-            if not self.waiting_for_key:
-                break
             if self.last_pressed_key:
                 res = self.last_pressed_key
                 self.last_pressed_key = None
