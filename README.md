@@ -70,7 +70,7 @@ If you test the speedhack with other games, please let us know or open an issue 
       <b>Внимание:</b> Используйте плагин на свой страх и риск. Автор не несет ответственности за баны в онлайн-играх. Пожалуйста, используйте спидхак только в одиночном режиме.
     </td>
     <td width="30%">
-      <video src="./video.mp4" width="100%"></video>
+      <video src="./video.avi" width="100%"></video>
     </td>
   </tr>
 </table>
