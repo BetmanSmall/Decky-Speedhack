@@ -282,8 +282,9 @@ function Content() {
             </PanelSectionRow>
             <PanelSectionRow>
               <Field label={t("customSpeedInput")}>
-                <div style={{ width: '100px' }}>
+                <div style={{ width: '130px' }}>
                   <TextField
+                    style={{ height: '30px', minHeight: '30px', padding: '0 8px', fontSize: '14px' }}
                     value={speedStr}
                     mustBeNumeric={true}
                     onChange={(e: any) => {
