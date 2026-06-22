@@ -21,7 +21,7 @@ function Content() {
   const [speed, setSpeed] = useState<number>(1.0);
   const [speedStr, setSpeedStr] = useState<string>("1.0");
   type Preset = { speed: number; key: string | null };
-  const [mode, setMode] = useState<string>("safe");
+  const [mode, setMode] = useState<string>("native");
   const [appId, setAppId] = useState<string>("0");
   const [activeGames, setActiveGames] = useState<string[]>([]);
   const [presets, setPresets] = useState<Preset[]>([]);
@@ -82,7 +82,7 @@ function Content() {
           setSpeed(data.speed_factor || 1.0);
           setSpeedStr(data.speed_factor?.toString() || "1.0");
 
-          let initialMode = data.mode || "safe";
+          let initialMode = data.mode || "native";
           if (!data.has_saved_mode) {
             try {
               // @ts-ignore
@@ -127,7 +127,7 @@ function Content() {
 
     let targetOptions = cleanOptions;
 
-    if (newMode === "safe") {
+    if (newMode === "native") {
       if (newEnabled) {
         const preloadStr = `LD_PRELOAD="/home/deck/homebrew/plugins/Decky-Speedhack/backend/out/speedhack.so" SPEEDHACK_APPID=${appId}`;
         targetOptions = cleanOptions ? `${preloadStr} ${cleanOptions}` : `${preloadStr} %command%`;
@@ -157,10 +157,10 @@ function Content() {
 
     await call("apply_game_settings", { app_id: appId, enabled: newEnabled, speed_factor: newSpeed, original_launch_options: cleanOptions, mode: newMode, presets: newPresets });
 
-    if (newMode === "safe" && newEnabled && !wasEnabled) {
+    if (newMode === "native" && newEnabled && !wasEnabled) {
       toaster.toast({
-        title: t("toastSafeOnTitle"),
-        body: t("toastSafeOnBody"),
+        title: t("toastNativeOnTitle"),
+        body: t("toastNativeOnBody"),
         duration: 4000,
       });
     }
@@ -200,7 +200,7 @@ function Content() {
         enabled: false,
         speed_factor: 1.0,
         original_launch_options: "",
-        mode: data?.mode || "safe",
+        mode: data?.mode || "native",
         delete_settings: true
       });
 
@@ -257,27 +257,27 @@ function Content() {
             <PanelSectionRow>
               <Field
                 label={t("modeLabel")}
-                description={mode === "safe" ? t("modeSafeDesc") : t("modeProtonDesc")}
+                description={mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc")}
               >
                 <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
                   <ButtonItem
                     layout="below"
                     bottomSeparator="none"
                     disabled={enabled}
-                    onClick={() => updateSettings(enabled, speed, "safe")}
+                    onClick={() => updateSettings(enabled, speed, "native")}
                     // @ts-ignore
                     style={{
                       minWidth: '0',
                       padding: '0 16px',
                       height: '30px',
-                      background: mode === "safe" ? '#1a9fff' : '#32363e',
+                      background: mode === "native" ? '#1a9fff' : '#32363e',
                       color: '#fff',
                       fontSize: '14px',
                       borderRadius: '4px',
-                      opacity: enabled && mode !== "safe" ? 0.4 : 1
+                      opacity: enabled && mode !== "native" ? 0.4 : 1
                     }}
                   >
-                    Safe
+                    {t("modeNative")}
                   </ButtonItem>
                   <ButtonItem
                     layout="below"
@@ -296,7 +296,7 @@ function Content() {
                       opacity: enabled && mode !== "proton" ? 0.4 : 1
                     }}
                   >
-                    Proton
+                    {t("modeProton")}
                   </ButtonItem>
                 </div>
               </Field>

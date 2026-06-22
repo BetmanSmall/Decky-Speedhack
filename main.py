@@ -115,7 +115,7 @@ class Plugin:
             "enabled": game_settings.get("enabled", False),
             "speed_factor": game_settings.get("speed_factor", 1.0),
             "original_launch_options": game_settings.get("original_launch_options", ""),
-            "mode": game_settings.get("mode", "safe"),
+            "mode": "native" if game_settings.get("mode", "native") == "safe" else game_settings.get("mode", "native"),
             "presets": migrated_presets,
             "has_saved_mode": "mode" in game_settings
         }
@@ -214,7 +214,9 @@ class Plugin:
         enabled = payload.get("enabled", False)
         speed_factor = payload.get("speed_factor", 1.0)
         original_launch_options = payload.get("original_launch_options", "")
-        mode = payload.get("mode", "safe")
+        mode = payload.get("mode", "native")
+        if mode == "safe":
+            mode = "native"
         presets = payload.get("presets", None)
         
         existing = self.settings.get(app_id, {})
@@ -375,7 +377,9 @@ class Plugin:
         self.settings[app_id] = game_data
         self.save_settings()
         
-        mode = game_data.get("mode", "safe")
+        mode = game_data.get("mode", "native")
+        if mode == "safe":
+            mode = "native"
         
         try:
             with open(f"/tmp/decky_speedhack_{app_id}", "w") as f:
