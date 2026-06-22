@@ -5,6 +5,7 @@ import {
   SliderField,
   TextField,
   Field,
+  Focusable,
   ButtonItem,
   DropdownItem,
   definePlugin,
@@ -255,11 +256,11 @@ function Content() {
         ) : (
           <>
             <PanelSectionRow>
-              <Field
-                label={t("modeLabel")}
-                description={mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc")}
-              >
-                <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 0' }}>
+                <div style={{ fontSize: '16px' }}>
+                  {t("modeLabel")}
+                </div>
+                <Focusable style={{ display: 'flex', gap: '8px' }} flow-children="horizontal">
                   <ButtonItem
                     layout="below"
                     bottomSeparator="none"
@@ -267,9 +268,13 @@ function Content() {
                     onClick={() => updateSettings(enabled, speed, "native")}
                     // @ts-ignore
                     style={{
+                      flex: 1,
                       minWidth: '0',
                       padding: '0 16px',
-                      height: '30px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       background: mode === "native" ? '#1a9fff' : '#32363e',
                       color: '#fff',
                       fontSize: '14px',
@@ -286,9 +291,13 @@ function Content() {
                     onClick={() => updateSettings(enabled, speed, "proton")}
                     // @ts-ignore
                     style={{
+                      flex: 1,
                       minWidth: '0',
                       padding: '0 16px',
-                      height: '30px',
+                      height: '36px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       background: mode === "proton" ? '#1a9fff' : '#32363e',
                       color: '#fff',
                       fontSize: '14px',
@@ -298,8 +307,11 @@ function Content() {
                   >
                     {t("modeProton")}
                   </ButtonItem>
+                </Focusable>
+                <div style={{ fontSize: '13px', color: '#a0a0a0', lineHeight: '1.4' }}>
+                  {mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc")}
                 </div>
-              </Field>
+              </div>
             </PanelSectionRow>
             <PanelSectionRow>
               <div style={{ padding: '4px 0 8px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center' }}>
