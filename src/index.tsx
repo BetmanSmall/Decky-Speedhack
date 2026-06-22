@@ -256,22 +256,23 @@ function Content() {
         ) : (
           <>
             <PanelSectionRow>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '8px 0' }}>
-                <div style={{ fontSize: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '4px 0 12px 0', borderBottom: '1px solid #32353a', marginBottom: '8px' }}>
+                <div style={{ fontSize: '15px', color: '#fff', textAlign: 'center', marginBottom: '4px' }}>
                   {t("modeLabel")}
                 </div>
-                <Focusable style={{ display: 'flex', gap: '8px' }} flow-children="horizontal">
+                <Focusable style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                   <ButtonItem
                     layout="below"
                     bottomSeparator="none"
                     disabled={enabled}
                     onClick={() => updateSettings(enabled, speed, "native")}
                     // @ts-ignore
+                    focusable={!enabled}
                     style={{
                       flex: 1,
                       minWidth: '0',
                       padding: '0 16px',
-                      height: '36px',
+                      height: '42px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -290,11 +291,12 @@ function Content() {
                     disabled={enabled}
                     onClick={() => updateSettings(enabled, speed, "proton")}
                     // @ts-ignore
+                    focusable={!enabled}
                     style={{
                       flex: 1,
                       minWidth: '0',
                       padding: '0 16px',
-                      height: '36px',
+                      height: '42px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -308,13 +310,13 @@ function Content() {
                     {t("modeProton")}
                   </ButtonItem>
                 </Focusable>
-                <div style={{ fontSize: '13px', color: '#a0a0a0', lineHeight: '1.4' }}>
+                <div style={{ fontSize: '12px', color: '#a0a0a0', lineHeight: '1.4', textAlign: 'center' }}>
                   {mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc")}
                 </div>
               </div>
             </PanelSectionRow>
             <PanelSectionRow>
-              <div style={{ padding: '4px 0 8px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center' }}>
+              <div style={{ padding: '0 0 12px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center', borderBottom: '1px solid #32353a', marginBottom: '8px' }}>
                 {t("selectedGame")} {/* @ts-ignore */}
                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
