@@ -4,6 +4,7 @@ import {
   ToggleField,
   SliderField,
   TextField,
+  Field,
   ButtonItem,
   DropdownItem,
   definePlugin,
@@ -280,6 +281,23 @@ function Content() {
               />
             </PanelSectionRow>
             <PanelSectionRow>
+              <Field label={t("customSpeedInput")}>
+                <div style={{ width: '100px' }}>
+                  <TextField
+                    value={speedStr}
+                    mustBeNumeric={true}
+                    onChange={(e: any) => {
+                      setSpeedStr(e.target.value);
+                      const parsed = parseFloat(e.target.value);
+                      if (!isNaN(parsed) && parsed > 0) {
+                        updateSettings(enabled, parsed, mode, presets, true);
+                      }
+                    }}
+                  />
+                </div>
+              </Field>
+            </PanelSectionRow>
+            <PanelSectionRow>
               <SliderField
                 label={`${t("speedMultiplier")} ${speed}x`}
                 value={speedToSlider(speed)}
@@ -288,20 +306,6 @@ function Content() {
                 step={1}
                 showValue={false}
                 onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
-              />
-            </PanelSectionRow>
-            <PanelSectionRow>
-              <TextField
-                label={t("customSpeedInput")}
-                value={speedStr}
-                mustBeNumeric={true}
-                onChange={(e: any) => {
-                  setSpeedStr(e.target.value);
-                  const parsed = parseFloat(e.target.value);
-                  if (!isNaN(parsed) && parsed > 0) {
-                    updateSettings(enabled, parsed, mode, presets, true);
-                  }
-                }}
               />
             </PanelSectionRow>
 
