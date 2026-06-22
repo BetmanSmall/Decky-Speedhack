@@ -3,6 +3,7 @@ import {
   PanelSectionRow,
   ToggleField,
   SliderField,
+  TextField,
   ButtonItem,
   DropdownItem,
   definePlugin,
@@ -17,6 +18,7 @@ function Content() {
   const [lang, setLang] = useState<"en" | "ru">("en");
   const [enabled, setEnabled] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(1.0);
+  const [speedStr, setSpeedStr] = useState<string>("1.0");
   type Preset = { speed: number; key: string | null };
   const [mode, setMode] = useState<string>("safe");
   const [appId, setAppId] = useState<string>("0");
@@ -77,6 +79,7 @@ function Content() {
           const data = res.result !== undefined ? res.result : res;
           setEnabled(data.enabled || false);
           setSpeed(data.speed_factor || 1.0);
+          setSpeedStr(data.speed_factor?.toString() || "1.0");
 
           let initialMode = data.mode || "safe";
           if (!data.has_saved_mode) {
@@ -101,10 +104,13 @@ function Content() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const updateSettings = async (newEnabled: boolean, newSpeed: number, newMode: string = mode, newPresets: Preset[] = presets) => {
+  const updateSettings = async (newEnabled: boolean, newSpeed: number, newMode: string = mode, newPresets: Preset[] = presets, fromText: boolean = false) => {
     const wasEnabled = enabled;
     setEnabled(newEnabled);
     setSpeed(newSpeed);
+    if (!fromText) {
+      setSpeedStr(newSpeed.toString());
+    }
     setMode(newMode);
     setPresets(newPresets);
 
@@ -282,6 +288,20 @@ function Content() {
                 step={1}
                 showValue={false}
                 onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
+              />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <TextField
+                label={t("customSpeedInput")}
+                value={speedStr}
+                mustBeNumeric={true}
+                onChange={(e: any) => {
+                  setSpeedStr(e.target.value);
+                  const parsed = parseFloat(e.target.value);
+                  if (!isNaN(parsed) && parsed > 0) {
+                    updateSettings(enabled, parsed, mode, presets, true);
+                  }
+                }}
               />
             </PanelSectionRow>
 
