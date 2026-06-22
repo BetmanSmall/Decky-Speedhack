@@ -27,6 +27,7 @@ function Content() {
   const [activeGames, setActiveGames] = useState<string[]>([]);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
+  const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
 
   useEffect(() => {
     const savedLang = localStorage.getItem("decky-speedhack-lang") as "en" | "ru";
@@ -358,17 +359,38 @@ function Content() {
               />
             </PanelSectionRow>
 
-            {presets.length > 0 && (
-              <PanelSectionRow>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-                  {presets.map((p, i) => (
-                    <div key={i} style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-                      <div style={{ display: 'flex' }}>
+            <PanelSectionRow>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '12px' }}>
+                <ButtonItem
+                  layout="below"
+                  bottomSeparator="none"
+                  onClick={() => setIsPresetsExpanded(!isPresetsExpanded)}
+                  // @ts-ignore
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: '#32353a',
+                    padding: '0',
+                    height: '36px',
+                    borderRadius: '4px',
+                    fontSize: '14px'
+                  }}
+                >
+                  <div style={{ flex: 1, textAlign: 'center' }}>
+                    {t("presetsTitle")} ({presets.length}) {isPresetsExpanded ? '▲' : '▼'}
+                  </div>
+                </ButtonItem>
+
+                {isPresetsExpanded && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
+                    {presets.map((p, i) => (
+                      <Focusable key={i} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <ButtonItem
                           layout="below"
                           bottomSeparator="none"
                           // @ts-ignore
-                          style={{ minWidth: '0', padding: '0 16px' }}
+                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px' }}
                           onClick={() => updateSettings(enabled, p.speed, mode, presets)}
                           // @ts-ignore
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
@@ -376,14 +398,11 @@ function Content() {
                         >
                           {p.speed}x
                         </ButtonItem>
-                      </div>
-
-                      <div style={{ display: 'flex' }}>
                         <ButtonItem
                           layout="below"
                           bottomSeparator="none"
                           // @ts-ignore
-                          style={{ minWidth: '0', padding: '0 16px' }}
+                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px' }}
                           onClick={() => {
                             setWaitingKey(i);
                             call("wait_for_hotkey").then((res: any) => {
@@ -402,45 +421,42 @@ function Content() {
                         >
                           {waitingKey === i ? '...' : (p.key ? p.key.replace('KEY_', '') : '⌨️')}
                         </ButtonItem>
+                      </Focusable>
+                    ))}
+                    
+                    {presets.length > 0 && (
+                      <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', margin: '4px 0' }}>
+                        {t("deleteHint")}
                       </div>
-                    </div>
-                  ))}
-                  <div style={{ fontSize: '12px', color: '#a0a0a0', marginTop: '4px' }}>
-                    {t("deleteHint")}
-                  </div>
-                </div>
-              </PanelSectionRow>
-            )}
+                    )}
 
-            <PanelSectionRow>
-              <div style={{ display: 'flex', gap: '8px', marginTop: '4px', justifyContent: 'center' }}>
-                <div style={{ display: 'flex' }}>
-                  <ButtonItem
-                    layout="below"
-                    bottomSeparator="none"
-                    // @ts-ignore
-                    style={{ minWidth: '0', padding: '0 16px' }}
-                    onClick={() => {
-                      if (!presets.find(p => p.speed === speed)) {
-                        const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
-                        updateSettings(enabled, speed, mode, newPresets);
-                      }
-                    }}
-                  >
-                    {t("btnSave")} {speed}x
-                  </ButtonItem>
-                </div>
-                {presets.length > 0 && (
-                  <div style={{ display: 'flex' }}>
-                    <ButtonItem
-                      layout="below"
-                      bottomSeparator="none"
-                      // @ts-ignore
-                      style={{ minWidth: '0', padding: '0 16px' }}
-                      onClick={() => updateSettings(enabled, speed, mode, [])}
-                    >
-                      {t("btnDeleteAll")}
-                    </ButtonItem>
+                    <Focusable style={{ display: 'flex', gap: '6px', marginTop: '2px' }} flow-children="horizontal">
+                      <ButtonItem
+                        layout="below"
+                        bottomSeparator="none"
+                        // @ts-ignore
+                        style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', background: '#1a9fff', color: '#fff' }}
+                        onClick={() => {
+                          if (!presets.find(p => p.speed === speed)) {
+                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
+                            updateSettings(enabled, speed, mode, newPresets);
+                          }
+                        }}
+                      >
+                        {t("btnSave")} {speed}x
+                      </ButtonItem>
+                      {presets.length > 0 && (
+                        <ButtonItem
+                          layout="below"
+                          bottomSeparator="none"
+                          // @ts-ignore
+                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', background: '#d32f2f', color: '#fff' }}
+                          onClick={() => updateSettings(enabled, speed, mode, [])}
+                        >
+                          {t("btnDeleteAll")}
+                        </ButtonItem>
+                      )}
+                    </Focusable>
                   </div>
                 )}
               </div>
