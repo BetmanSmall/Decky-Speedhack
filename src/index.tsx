@@ -255,17 +255,51 @@ function Content() {
         ) : (
           <>
             <PanelSectionRow>
-              <DropdownItem
+              <Field
                 label={t("modeLabel")}
                 description={mode === "safe" ? t("modeSafeDesc") : t("modeProtonDesc")}
-                rgOptions={[
-                  { data: "safe", label: t("modeSafe") },
-                  { data: "proton", label: t("modeProton") }
-                ]}
-                selectedOption={mode}
-                onChange={(opt: any) => updateSettings(enabled, speed, opt.data)}
-                disabled={enabled}
-              />
+              >
+                <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
+                  <ButtonItem
+                    layout="below"
+                    bottomSeparator="none"
+                    disabled={enabled}
+                    onClick={() => updateSettings(enabled, speed, "safe")}
+                    // @ts-ignore
+                    style={{
+                      minWidth: '0',
+                      padding: '0 16px',
+                      height: '30px',
+                      background: mode === "safe" ? '#1a9fff' : '#32363e',
+                      color: '#fff',
+                      fontSize: '14px',
+                      borderRadius: '4px',
+                      opacity: enabled && mode !== "safe" ? 0.4 : 1
+                    }}
+                  >
+                    Safe
+                  </ButtonItem>
+                  <ButtonItem
+                    layout="below"
+                    bottomSeparator="none"
+                    disabled={enabled}
+                    onClick={() => updateSettings(enabled, speed, "proton")}
+                    // @ts-ignore
+                    style={{
+                      minWidth: '0',
+                      padding: '0 16px',
+                      height: '30px',
+                      background: mode === "proton" ? '#1a9fff' : '#32363e',
+                      color: '#fff',
+                      fontSize: '14px',
+                      borderRadius: '4px',
+                      opacity: enabled && mode !== "proton" ? 0.4 : 1
+                    }}
+                  >
+                    Proton
+                  </ButtonItem>
+                </div>
+              </Field>
             </PanelSectionRow>
             <PanelSectionRow>
               <div style={{ padding: '4px 0 8px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center' }}>
