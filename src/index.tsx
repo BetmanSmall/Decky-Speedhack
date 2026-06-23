@@ -387,8 +387,11 @@ function Content() {
                     {presets.map((p, i) => (
                       <Focusable key={i} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
+                          // @ts-ignore
+                          focusable={true}
                           onFocus={() => setFocusedBtn(`speed-${i}`)}
                           onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => updateSettings(enabled, p.speed, mode, presets)}
                           onClick={() => updateSettings(enabled, p.speed, mode, presets)}
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
                           onSecondaryActionDescription={t("deletePresetDesc")}
@@ -408,8 +411,22 @@ function Content() {
                           {p.speed}x
                         </Focusable>
                         <Focusable
+                          // @ts-ignore
+                          focusable={true}
                           onFocus={() => setFocusedBtn(`key-${i}`)}
                           onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => {
+                            setWaitingKey(i);
+                            call("wait_for_hotkey").then((res: any) => {
+                              const data = res?.result !== undefined ? res.result : res;
+                              if (data?.success && data?.key) {
+                                const newPresets = [...presets];
+                                newPresets[i] = { ...newPresets[i], key: data.key };
+                                updateSettings(enabled, speed, mode, newPresets);
+                              }
+                              setWaitingKey(null);
+                            }).catch(() => setWaitingKey(null));
+                          }}
                           onClick={() => {
                             setWaitingKey(i);
                             call("wait_for_hotkey").then((res: any) => {
@@ -450,8 +467,16 @@ function Content() {
 
                     <Focusable style={{ display: 'flex', gap: '6px', marginTop: '4px' }} flow-children="horizontal">
                       <Focusable
+                        // @ts-ignore
+                        focusable={true}
                         onFocus={() => setFocusedBtn('save')}
                         onBlur={() => setFocusedBtn(null)}
+                        onActivate={() => {
+                          if (!presets.find(p => p.speed === speed)) {
+                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
+                            updateSettings(enabled, speed, mode, newPresets);
+                          }
+                        }}
                         onClick={() => {
                           if (!presets.find(p => p.speed === speed)) {
                             const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
@@ -475,8 +500,11 @@ function Content() {
                       </Focusable>
                       {presets.length > 0 && (
                         <Focusable
+                          // @ts-ignore
+                          focusable={true}
                           onFocus={() => setFocusedBtn('delete-all')}
                           onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => updateSettings(enabled, speed, mode, [])}
                           onClick={() => updateSettings(enabled, speed, mode, [])}
                           style={{
                             flex: 1,
