@@ -384,6 +384,66 @@ function Content() {
 
                 {isPresetsExpanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
+                    <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
+                      <Focusable
+                        // @ts-ignore
+                        focusable={true}
+                        onFocus={() => setFocusedBtn('save')}
+                        onBlur={() => setFocusedBtn(null)}
+                        onActivate={() => {
+                          if (!presets.find(p => p.speed === speed)) {
+                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
+                            updateSettings(enabled, speed, mode, newPresets);
+                          }
+                        }}
+                        onClick={() => {
+                          if (!presets.find(p => p.speed === speed)) {
+                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
+                            updateSettings(enabled, speed, mode, newPresets);
+                          }
+                        }}
+                        style={{
+                          flex: 1,
+                          height: '34px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '14px',
+                          borderRadius: '4px',
+                          background: focusedBtn === 'save' ? '#ffffff' : '#1a9fff',
+                          color: focusedBtn === 'save' ? '#000000' : '#ffffff',
+                          cursor: 'pointer',
+                          fontWeight: 'bold'
+                        }}
+                      >
+                        + {speed}x
+                      </Focusable>
+                      {presets.length > 0 && (
+                        <Focusable
+                          // @ts-ignore
+                          focusable={true}
+                          onFocus={() => setFocusedBtn('delete-all')}
+                          onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => updateSettings(enabled, speed, mode, [])}
+                          onClick={() => updateSettings(enabled, speed, mode, [])}
+                          style={{
+                            flex: 1,
+                            height: '34px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '14px',
+                            borderRadius: '4px',
+                            background: focusedBtn === 'delete-all' ? '#ffffff' : '#d32f2f',
+                            color: focusedBtn === 'delete-all' ? '#000000' : '#ffffff',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {t("btnDeleteAll")}
+                        </Focusable>
+                      )}
+                    </Focusable>
+
                     {presets.map((p, i) => (
                       <Focusable key={i} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
@@ -460,69 +520,10 @@ function Content() {
                     ))}
                     
                     {presets.length > 0 && (
-                      <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', margin: '4px 0' }}>
+                      <div style={{ fontSize: '11px', color: '#a0a0a0', textAlign: 'center', marginTop: '6px', opacity: 0.8 }}>
                         {t("deleteHint")}
                       </div>
                     )}
-
-                    <Focusable style={{ display: 'flex', gap: '6px', marginTop: '4px' }} flow-children="horizontal">
-                      <Focusable
-                        // @ts-ignore
-                        focusable={true}
-                        onFocus={() => setFocusedBtn('save')}
-                        onBlur={() => setFocusedBtn(null)}
-                        onActivate={() => {
-                          if (!presets.find(p => p.speed === speed)) {
-                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
-                            updateSettings(enabled, speed, mode, newPresets);
-                          }
-                        }}
-                        onClick={() => {
-                          if (!presets.find(p => p.speed === speed)) {
-                            const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
-                            updateSettings(enabled, speed, mode, newPresets);
-                          }
-                        }}
-                        style={{
-                          flex: 1,
-                          height: '34px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '14px',
-                          borderRadius: '4px',
-                          background: focusedBtn === 'save' ? '#ffffff' : '#1a9fff',
-                          color: focusedBtn === 'save' ? '#000000' : '#ffffff',
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {t("btnSave")} {speed}x
-                      </Focusable>
-                      {presets.length > 0 && (
-                        <Focusable
-                          // @ts-ignore
-                          focusable={true}
-                          onFocus={() => setFocusedBtn('delete-all')}
-                          onBlur={() => setFocusedBtn(null)}
-                          onActivate={() => updateSettings(enabled, speed, mode, [])}
-                          onClick={() => updateSettings(enabled, speed, mode, [])}
-                          style={{
-                            flex: 1,
-                            height: '34px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            borderRadius: '4px',
-                            background: focusedBtn === 'delete-all' ? '#ffffff' : '#d32f2f',
-                            color: focusedBtn === 'delete-all' ? '#000000' : '#ffffff',
-                            cursor: 'pointer'
-                          }}
-                        >
-                          {t("btnDeleteAll")}
-                        </Focusable>
-                      )}
-                    </Focusable>
                   </div>
                 )}
               </div>
