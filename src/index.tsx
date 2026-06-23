@@ -28,6 +28,7 @@ function Content() {
   const [presets, setPresets] = useState<Preset[]>([]);
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
   const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
+  const [focusedBtn, setFocusedBtn] = useState<string | null>(null);
 
   useEffect(() => {
     const savedLang = localStorage.getItem("decky-speedhack-lang") as "en" | "ru";
@@ -370,7 +371,6 @@ function Content() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: '#32353a',
                     padding: '0',
                     height: '36px',
                     borderRadius: '4px',
@@ -383,26 +383,33 @@ function Content() {
                 </ButtonItem>
 
                 {isPresetsExpanded && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
                     {presets.map((p, i) => (
                       <Focusable key={i} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
-                        <ButtonItem
-                          layout="below"
-                          bottomSeparator="none"
-                          // @ts-ignore
-                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px' }}
+                        <Focusable
+                          onFocus={() => setFocusedBtn(`speed-${i}`)}
+                          onBlur={() => setFocusedBtn(null)}
                           onClick={() => updateSettings(enabled, p.speed, mode, presets)}
-                          // @ts-ignore
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
                           onSecondaryActionDescription={t("deletePresetDesc")}
+                          style={{
+                            flex: 1,
+                            height: '34px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '14px',
+                            borderRadius: '4px',
+                            background: focusedBtn === `speed-${i}` ? '#ffffff' : '#32353a',
+                            color: focusedBtn === `speed-${i}` ? '#000000' : '#ffffff',
+                            cursor: 'pointer'
+                          }}
                         >
                           {p.speed}x
-                        </ButtonItem>
-                        <ButtonItem
-                          layout="below"
-                          bottomSeparator="none"
-                          // @ts-ignore
-                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px' }}
+                        </Focusable>
+                        <Focusable
+                          onFocus={() => setFocusedBtn(`key-${i}`)}
+                          onBlur={() => setFocusedBtn(null)}
                           onClick={() => {
                             setWaitingKey(i);
                             call("wait_for_hotkey").then((res: any) => {
@@ -415,12 +422,23 @@ function Content() {
                               setWaitingKey(null);
                             }).catch(() => setWaitingKey(null));
                           }}
-                          // @ts-ignore
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
                           onSecondaryActionDescription={t("deletePresetDesc")}
+                          style={{
+                            flex: 1,
+                            height: '34px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '14px',
+                            borderRadius: '4px',
+                            background: focusedBtn === `key-${i}` ? '#ffffff' : '#32353a',
+                            color: focusedBtn === `key-${i}` ? '#000000' : '#ffffff',
+                            cursor: 'pointer'
+                          }}
                         >
                           {waitingKey === i ? '...' : (p.key ? p.key.replace('KEY_', '') : '⌨️')}
-                        </ButtonItem>
+                        </Focusable>
                       </Focusable>
                     ))}
                     
@@ -430,31 +448,51 @@ function Content() {
                       </div>
                     )}
 
-                    <Focusable style={{ display: 'flex', gap: '6px', marginTop: '2px' }} flow-children="horizontal">
-                      <ButtonItem
-                        layout="below"
-                        bottomSeparator="none"
-                        // @ts-ignore
-                        style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', background: '#1a9fff', color: '#fff' }}
+                    <Focusable style={{ display: 'flex', gap: '6px', marginTop: '4px' }} flow-children="horizontal">
+                      <Focusable
+                        onFocus={() => setFocusedBtn('save')}
+                        onBlur={() => setFocusedBtn(null)}
                         onClick={() => {
                           if (!presets.find(p => p.speed === speed)) {
                             const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
                             updateSettings(enabled, speed, mode, newPresets);
                           }
                         }}
+                        style={{
+                          flex: 1,
+                          height: '34px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '14px',
+                          borderRadius: '4px',
+                          background: focusedBtn === 'save' ? '#ffffff' : '#1a9fff',
+                          color: focusedBtn === 'save' ? '#000000' : '#ffffff',
+                          cursor: 'pointer'
+                        }}
                       >
                         {t("btnSave")} {speed}x
-                      </ButtonItem>
+                      </Focusable>
                       {presets.length > 0 && (
-                        <ButtonItem
-                          layout="below"
-                          bottomSeparator="none"
-                          // @ts-ignore
-                          style={{ flex: 1, minWidth: '0', padding: '0', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', background: '#d32f2f', color: '#fff' }}
+                        <Focusable
+                          onFocus={() => setFocusedBtn('delete-all')}
+                          onBlur={() => setFocusedBtn(null)}
                           onClick={() => updateSettings(enabled, speed, mode, [])}
+                          style={{
+                            flex: 1,
+                            height: '34px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '14px',
+                            borderRadius: '4px',
+                            background: focusedBtn === 'delete-all' ? '#ffffff' : '#d32f2f',
+                            color: focusedBtn === 'delete-all' ? '#000000' : '#ffffff',
+                            cursor: 'pointer'
+                          }}
                         >
                           {t("btnDeleteAll")}
-                        </ButtonItem>
+                        </Focusable>
                       )}
                     </Focusable>
                   </div>
