@@ -417,10 +417,68 @@ function Content() {
 
                 {isPresetsExpanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
-                    {showGlobalManager ? (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <div style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '4px', textAlign: 'center' }}>{t("globalManagerTitle")}</div>
+                    
+                    <ButtonItem
+                      layout="below"
+                      // @ts-ignore
+                      style={{ height: '30px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}
+                      onClick={() => {
+                        if (!showGlobalManager) {
+                          // @ts-ignore
+                          const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
+                          const gameName = details?.strDisplayName || "My Presets";
+                          setGlobalPresetName(gameName);
+                        }
+                        setShowGlobalManager(!showGlobalManager);
+                      }}
+                    >
+                      <div style={{ flex: 1, textAlign: 'center', fontSize: '13px' }}>
+                        {t("globalManagerBtn")} {showGlobalManager ? '▲' : '▼'}
+                      </div>
+                    </ButtonItem>
+
+                    {showGlobalManager && (
+                      <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '6px' }}>
                         
+                        {Object.keys(globalPresetLists).length > 0 && (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            {Object.entries(globalPresetLists).map(([name, pList]) => (
+                              <Focusable key={name} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
+                                <Focusable
+                                  // @ts-ignore
+                                  focusable={true}
+                                  onFocus={() => setFocusedBtn(`gload-${name}`)}
+                                  onBlur={() => setFocusedBtn(null)}
+                                  onActivate={() => updateSettings(enabled, speed, mode, pList)}
+                                  onClick={() => updateSettings(enabled, speed, mode, pList)}
+                                  style={{
+                                    flex: 1, height: '30px', display: 'flex', alignItems: 'center', paddingLeft: '12px', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                                    background: focusedBtn === `gload-${name}` ? '#ffffff' : '#32353a',
+                                    color: focusedBtn === `gload-${name}` ? '#000000' : '#ffffff'
+                                  }}
+                                >
+                                  {name}
+                                </Focusable>
+                                <Focusable
+                                  // @ts-ignore
+                                  focusable={true}
+                                  onFocus={() => setFocusedBtn(`gdel-${name}`)}
+                                  onBlur={() => setFocusedBtn(null)}
+                                  onActivate={() => deleteGlobalPresetList(name)}
+                                  onClick={() => deleteGlobalPresetList(name)}
+                                  style={{
+                                    width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                                    background: focusedBtn === `gdel-${name}` ? '#ffffff' : '#d32f2f',
+                                    color: focusedBtn === `gdel-${name}` ? '#000000' : '#ffffff'
+                                  }}
+                                >
+                                  X
+                                </Focusable>
+                              </Focusable>
+                            ))}
+                          </div>
+                        )}
+
                         <TextField
                           value={globalPresetName}
                           onChange={(e: any) => setGlobalPresetName(e.target.value)}
@@ -428,56 +486,31 @@ function Content() {
                           placeholder={t("globalNamePlaceholder")}
                         />
                         
-                        <ButtonItem
-                          layout="below"
-                          onClick={() => saveGlobalPresetList()}
-                        >
-                          {t("globalSaveBtn")}
-                        </ButtonItem>
-
-                        {Object.keys(globalPresetLists).length > 0 && (
-                          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                            {Object.entries(globalPresetLists).map(([name, pList]) => (
-                              <Focusable key={name} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
-                                <ButtonItem
-                                  // @ts-ignore
-                                  style={{ flex: 1, minWidth: 0, padding: '0 12px' }}
-                                  layout="below"
-                                  onClick={() => {
-                                    updateSettings(enabled, speed, mode, pList);
-                                    setShowGlobalManager(false);
-                                  }}
-                                >
-                                  {t("globalLoadBtn")}: {name}
-                                </ButtonItem>
-                                <ButtonItem
-                                  // @ts-ignore
-                                  style={{ minWidth: 0, padding: '0 16px', background: '#d32f2f', color: '#fff' }}
-                                  layout="below"
-                                  onClick={() => deleteGlobalPresetList(name)}
-                                >
-                                  X
-                                </ButtonItem>
-                              </Focusable>
-                            ))}
-                          </div>
-                        )}
-
-                        <ButtonItem 
-                          layout="below" 
+                        <Focusable
                           // @ts-ignore
-                          style={{ marginTop: '8px' }} 
-                          onClick={() => setShowGlobalManager(false)}
+                          focusable={true}
+                          onFocus={() => setFocusedBtn('gsave')}
+                          onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => saveGlobalPresetList()}
+                          onClick={() => saveGlobalPresetList()}
+                          style={{
+                            height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                            background: focusedBtn === 'gsave' ? '#ffffff' : '#1a9fff',
+                            color: focusedBtn === 'gsave' ? '#000000' : '#ffffff'
+                          }}
                         >
-                          {t("btnBack")}
-                        </ButtonItem>
+                          + {t("globalSaveBtn")}
+                        </Focusable>
                       </div>
-                    ) : (
-                      <>
-                        <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', marginBottom: '6px', opacity: 0.9 }}>
-                          {t("presetsHintTop")}
-                        </div>
-                        <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
+                    )}
+
+                    <div style={{ height: '1px', background: '#32353a', margin: '2px 0 6px 0' }} />
+
+                    <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', marginBottom: '6px', opacity: 0.9 }}>
+                      {t("presetsHintTop")}
+                    </div>
+                    
+                    <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
                       <Focusable
                         // @ts-ignore
                         focusable={true}
@@ -496,17 +529,9 @@ function Content() {
                           }
                         }}
                         style={{
-                          flex: 1,
-                          height: '34px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '14px',
-                          borderRadius: '4px',
+                          flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
                           background: focusedBtn === 'save' ? '#ffffff' : '#1a9fff',
-                          color: focusedBtn === 'save' ? '#000000' : '#ffffff',
-                          cursor: 'pointer',
-                          fontWeight: 'bold'
+                          color: focusedBtn === 'save' ? '#000000' : '#ffffff'
                         }}
                       >
                         + {speed}x
@@ -520,16 +545,9 @@ function Content() {
                           onActivate={() => updateSettings(enabled, speed, mode, [])}
                           onClick={() => updateSettings(enabled, speed, mode, [])}
                           style={{
-                            flex: 1,
-                            height: '34px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            borderRadius: '4px',
+                            flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                             background: focusedBtn === 'delete-all' ? '#ffffff' : '#d32f2f',
-                            color: focusedBtn === 'delete-all' ? '#000000' : '#ffffff',
-                            cursor: 'pointer'
+                            color: focusedBtn === 'delete-all' ? '#000000' : '#ffffff'
                           }}
                         >
                           {t("btnDeleteAll")}
@@ -549,16 +567,9 @@ function Content() {
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
                           onSecondaryActionDescription={t("deletePresetDesc")}
                           style={{
-                            flex: 1,
-                            height: '34px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            borderRadius: '4px',
+                            flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                             background: focusedBtn === `speed-${i}` ? '#ffffff' : '#32353a',
-                            color: focusedBtn === `speed-${i}` ? '#000000' : '#ffffff',
-                            cursor: 'pointer'
+                            color: focusedBtn === `speed-${i}` ? '#000000' : '#ffffff'
                           }}
                         >
                           {p.speed}x
@@ -595,16 +606,9 @@ function Content() {
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
                           onSecondaryActionDescription={t("deletePresetDesc")}
                           style={{
-                            flex: 1,
-                            height: '34px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '14px',
-                            borderRadius: '4px',
+                            flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                             background: focusedBtn === `key-${i}` ? '#ffffff' : '#32353a',
-                            color: focusedBtn === `key-${i}` ? '#000000' : '#ffffff',
-                            cursor: 'pointer'
+                            color: focusedBtn === `key-${i}` ? '#000000' : '#ffffff'
                           }}
                         >
                           {waitingKey === i ? '...' : (p.key ? p.key.replace('KEY_', '') : '⌨️')}
@@ -618,24 +622,8 @@ function Content() {
                       </div>
                     )}
 
-                    <ButtonItem
-                      layout="below"
-                      // @ts-ignore
-                      style={{ marginTop: '8px' }}
-                      onClick={() => {
-                        // @ts-ignore
-                        const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
-                        const gameName = details?.strDisplayName || "My Presets";
-                        setGlobalPresetName(gameName);
-                        setShowGlobalManager(true);
-                      }}
-                    >
-                      {t("globalManagerBtn")}
-                    </ButtonItem>
-                  </>
+                  </div>
                 )}
-              </div>
-            )}
               </div>
             </PanelSectionRow>
           </>
