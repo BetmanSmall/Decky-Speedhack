@@ -269,6 +269,32 @@ class Plugin:
         decky_plugin.logger.info(f"Настройки для {app_id} сохранены. Текущий множитель: {speed_factor}")
         return True
 
+    async def get_global_preset_lists(self, *args, **kwargs):
+        """Возвращает все сохраненные глобальные списки пресетов"""
+        return self.settings.get("_global_preset_lists", {})
+
+    async def save_global_preset_list(self, *args, **kwargs):
+        """Сохраняет текущий список пресетов глобально"""
+        payload = kwargs if kwargs else (args[0] if args and isinstance(args[0], dict) else {})
+        name = payload.get("name", "")
+        presets = payload.get("presets", [])
+        if not name:
+            return False
+        if "_global_preset_lists" not in self.settings:
+            self.settings["_global_preset_lists"] = {}
+        self.settings["_global_preset_lists"][name] = presets
+        self.save_settings()
+        return True
+
+    async def delete_global_preset_list(self, *args, **kwargs):
+        """Удаляет глобальный список пресетов по имени"""
+        payload = kwargs if kwargs else (args[0] if args and isinstance(args[0], dict) else {})
+        name = payload.get("name", "")
+        if "_global_preset_lists" in self.settings and name in self.settings["_global_preset_lists"]:
+            del self.settings["_global_preset_lists"][name]
+            self.save_settings()
+        return True
+
     async def _main(self):
         decky_plugin.logger.info("Decky-Speedhack инициализирован!")
         self.running = True

@@ -37,6 +37,14 @@ export const translations = {
     openGithub: "Open Guide (GitHub)",
     selectedGame: "Selected Game:",
     customSpeedInput: "Custom Speed:",
+    presetsHintTop: "Presets let you switch game speed quickly. Add a preset, assign a hotkey, and use it in-game.",
+    globalManagerBtn: "Global Presets Manager",
+    globalManagerTitle: "Global Presets",
+    globalSaveBtn: "Save Current as Global",
+    globalLoadBtn: "Load",
+    globalDeleteBtn: "Delete",
+    globalNamePlaceholder: "Preset list name...",
+    btnBack: "Back",
   },
   ru: {
     warnGetGames: "Speedhack: Не удалось получить активные игры",
@@ -76,5 +84,13 @@ export const translations = {
     openGithub: "Открыть инструкцию (GitHub)",
     selectedGame: "Выбранная игра:",
     customSpeedInput: "Своя скорость:",
+    presetsHintTop: "Пресеты позволяют быстро переключать скорость. Добавьте пресет, назначьте кнопку и нажимайте её в игре.",
+    globalManagerBtn: "Менеджер глобальных пресетов",
+    globalManagerTitle: "Глобальные пресеты",
+    globalSaveBtn: "Сохранить текущие как глобальные",
+    globalLoadBtn: "Загрузить",
+    globalDeleteBtn: "Удалить",
+    globalNamePlaceholder: "Название для сохранения...",
+    btnBack: "Назад",
   }
 };

@@ -29,6 +29,9 @@ function Content() {
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
   const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
   const [focusedBtn, setFocusedBtn] = useState<string | null>(null);
+  const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
+  const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
+  const [globalPresetName, setGlobalPresetName] = useState<string>("");
 
   useEffect(() => {
     const savedLang = localStorage.getItem("decky-speedhack-lang") as "en" | "ru";
@@ -59,6 +62,36 @@ function Content() {
     } catch (e) {
       console.warn(t("warnGetGames"), e);
     }
+  };
+
+  const loadGlobalPresets = async () => {
+    try {
+      const res: any = await call("get_global_preset_lists");
+      if (res?.success !== false) {
+        setGlobalPresetLists(res?.result || {});
+      }
+    } catch (e) {
+      console.warn("Failed to load global presets", e);
+    }
+  };
+
+  const saveGlobalPresetList = () => {
+    if (!globalPresetName.trim()) return;
+    call("save_global_preset_list", { name: globalPresetName.trim(), presets }).then(() => {
+      loadGlobalPresets();
+      toaster.toast({
+        title: "Saved!",
+        body: `Global preset "${globalPresetName.trim()}" saved.`,
+        duration: 3000,
+      });
+      setShowGlobalManager(false);
+    });
+  };
+
+  const deleteGlobalPresetList = (name: string) => {
+    call("delete_global_preset_list", { name }).then(() => {
+      loadGlobalPresets();
+    });
   };
 
   useEffect(() => {
@@ -105,6 +138,7 @@ function Content() {
       });
 
     fetchActiveGames();
+    loadGlobalPresets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -384,7 +418,67 @@ function Content() {
 
                 {isPresetsExpanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
-                    <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
+                    {showGlobalManager ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                        <div style={{ fontSize: '14px', fontWeight: 'bold', marginBottom: '4px', textAlign: 'center' }}>{t("globalManagerTitle")}</div>
+                        
+                        <TextField
+                          value={globalPresetName}
+                          onChange={(e: any) => setGlobalPresetName(e.target.value)}
+                          // @ts-ignore
+                          placeholder={t("globalNamePlaceholder")}
+                        />
+                        
+                        <ButtonItem
+                          layout="below"
+                          onClick={() => saveGlobalPresetList()}
+                        >
+                          {t("globalSaveBtn")}
+                        </ButtonItem>
+
+                        {Object.keys(globalPresetLists).length > 0 && (
+                          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                            {Object.entries(globalPresetLists).map(([name, pList]) => (
+                              <Focusable key={name} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
+                                <ButtonItem
+                                  // @ts-ignore
+                                  style={{ flex: 1, minWidth: 0, padding: '0 12px' }}
+                                  layout="below"
+                                  onClick={() => {
+                                    updateSettings(enabled, speed, mode, pList);
+                                    setShowGlobalManager(false);
+                                  }}
+                                >
+                                  {t("globalLoadBtn")}: {name}
+                                </ButtonItem>
+                                <ButtonItem
+                                  // @ts-ignore
+                                  style={{ minWidth: 0, padding: '0 16px', background: '#d32f2f', color: '#fff' }}
+                                  layout="below"
+                                  onClick={() => deleteGlobalPresetList(name)}
+                                >
+                                  X
+                                </ButtonItem>
+                              </Focusable>
+                            ))}
+                          </div>
+                        )}
+
+                        <ButtonItem 
+                          layout="below" 
+                          // @ts-ignore
+                          style={{ marginTop: '8px' }} 
+                          onClick={() => setShowGlobalManager(false)}
+                        >
+                          {t("btnBack")}
+                        </ButtonItem>
+                      </div>
+                    ) : (
+                      <>
+                        <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', marginBottom: '6px', opacity: 0.9 }}>
+                          {t("presetsHintTop")}
+                        </div>
+                        <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
                       <Focusable
                         // @ts-ignore
                         focusable={true}
@@ -524,8 +618,25 @@ function Content() {
                         {t("deleteHint")}
                       </div>
                     )}
-                  </div>
+
+                    <ButtonItem
+                      layout="below"
+                      // @ts-ignore
+                      style={{ marginTop: '8px' }}
+                      onClick={() => {
+                        // @ts-ignore
+                        const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
+                        const gameName = details?.strDisplayName || "My Presets";
+                        setGlobalPresetName(gameName);
+                        setShowGlobalManager(true);
+                      }}
+                    >
+                      {t("globalManagerBtn")}
+                    </ButtonItem>
+                  </>
                 )}
+              </div>
+            )}
               </div>
             </PanelSectionRow>
           </>
