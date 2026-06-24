@@ -13,39 +13,65 @@ echo "🚀 Начинаем сборку и установку плагина $P
 # 1. Переходим в директорию проекта
 cd "$SOURCE_DIR"
 
+# --- БЛОК АВТОПАТЧИНГА SUDO ЧЕРЕЗ .ENV И ЗАЩИТЫ GITIGNORE ---
+SUDO_CMD="sudo" # По умолчанию используем обычный sudo
+
+if [ -f ".env" ]; then
+    # Ищем переменную DECK_PASSWORD или SUDO_PASSWORD в .env
+    ENV_PASS=$(grep -E "^(DECK_PASSWORD|SUDO_PASSWORD)=" .env | cut -d'=' -f2- | tr -d '"' | tr -d "'")
+    
+    if [ -n "$ENV_PASS" ]; then
+        echo "🔑 Найдена запись пароля в .env, используем автоматический ввод."
+        # Переопределяем команду sudo, чтобы она автоматически принимала пароль
+        SUDO_CMD="echo '$ENV_PASS' | sudo -S"
+        
+        # Защита от случайного коммита пароля в репозиторий
+        if [ -d ".git" ]; then
+            if [ ! -f ".gitignore" ] || ! grep -qxF ".env" ".gitignore"; then
+                echo "🛡️ Добавляем .env в .gitignore для защиты ваших данных..."
+                echo -e "\n# Local environment variables (contains passwords)\n.env" >> ".gitignore"
+            fi
+        fi
+    else
+        echo "⚠️ Файл .env найден, но переменная DECK_PASSWORD или SUDO_PASSWORD не задана."
+    fi
+else
+    echo "ℹ️ Файл .env не найден в текущей папке. Пароль будет запрашиваться вручную."
+fi
+# -------------------------------------------------------------
+
 # 1.5 Проверка системных зависимостей SteamOS
-echo "🔍 Проверяем системные зависимости (может потребоваться пароль sudo)..."
+echo "🔍 Проверяем системные зависимости..."
 
 if [ ! -f "/usr/include/stdio.h" ]; then
     echo "⚙️ Отсутствуют базовые библиотеки C. Разблокируем систему и переустанавливаем их..."
-    sudo steamos-readonly disable
-    sudo pacman-key --init
-    sudo pacman-key --populate
-    # Убираем --needed, чтобы заставить pacman скачать файлы, даже если он думает, что они установлены
-    sudo pacman -S --noconfirm base-devel glibc linux-api-headers
+    eval $SUDO_CMD steamos-readonly disable
+    eval $SUDO_CMD pacman-key --init
+    eval $SUDO_CMD pacman-key --populate
+    eval $SUDO_CMD pacman -S --noconfirm base-devel glibc linux-api-headers
 fi
 
 if ! command -v npm &> /dev/null; then
     echo "🌐 npm не найден. Разблокируем систему и устанавливаем Node.js..."
-    sudo steamos-readonly disable
-    sudo pacman-key --init
-    sudo pacman-key --populate
-    sudo pacman -S --noconfirm --needed nodejs npm
+    eval $SUDO_CMD steamos-readonly disable
+    eval $SUDO_CMD pacman-key --init
+    eval $SUDO_CMD pacman-key --populate
+    eval $SUDO_CMD pacman -S --noconfirm --needed nodejs npm
 fi
 
 if ! command -v gdb &> /dev/null; then
     echo "⚙️ Устанавливаем GDB для динамической инъекции..."
-    sudo steamos-readonly disable
-    sudo pacman-key --init
-    sudo pacman-key --populate
-    sudo pacman -S --noconfirm gdb
+    eval $SUDO_CMD steamos-readonly disable
+    eval $SUDO_CMD pacman-key --init
+    eval $SUDO_CMD pacman-key --populate
+    eval $SUDO_CMD pacman -S --noconfirm gdb
 fi
 
 # 2. Установка npm-зависимостей
 echo "📦 Проверяем наличие pnpm..."
 if ! command -v pnpm &> /dev/null; then
     echo "pnpm не найден. Устанавливаем его глобально через npm..."
-    sudo npm i -g pnpm@9
+    eval $SUDO_CMD npm i -g pnpm@9
 fi
 
 echo "📦 Устанавливаем зависимости проекта..."
@@ -57,21 +83,21 @@ make all
 
 # 4. Подготовка целевой директории и копирование файлов
 echo "📂 Копируем файлы в директорию Decky Loader ($TARGET_DIR)..."
-sudo mkdir -p "$TARGET_DIR"
+eval $SUDO_CMD mkdir -p "$TARGET_DIR"
 
 # Копируем только то, что нужно для работы плагина на Steam Deck
-sudo cp -r dist "$TARGET_DIR/"
-sudo cp -r backend "$TARGET_DIR/"
-sudo cp main.py "$TARGET_DIR/"
-sudo cp package.json "$TARGET_DIR/"
-sudo cp plugin.json "$TARGET_DIR/"
+eval $SUDO_CMD cp -r dist "$TARGET_DIR/"
+eval $SUDO_CMD cp -r backend "$TARGET_DIR/"
+eval $SUDO_CMD cp main.py "$TARGET_DIR/"
+eval $SUDO_CMD cp package.json "$TARGET_DIR/"
+eval $SUDO_CMD cp plugin.json "$TARGET_DIR/"
 
 # 5. Перезапуск службы Decky Loader
-echo "🔄 Перезапускаем службу plugin_loader (потребуется ввод sudo пароля)..."
-sudo systemctl restart plugin_loader
+echo "🔄 Перезапускаем службу plugin_loader..."
+eval $SUDO_CMD systemctl restart plugin_loader
 
 # 6. Включаем обратно защиту
 echo "🔄 Включаем защиту read-only..."
-sudo steamos-readonly enable
+eval $SUDO_CMD steamos-readonly enable
 
 echo "✅ Установка завершена! Откройте меню Decky в Steam для проверки."

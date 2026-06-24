@@ -420,6 +420,7 @@ function Content() {
                     
                     <ButtonItem
                       layout="below"
+                      bottomSeparator="none"
                       // @ts-ignore
                       style={{ height: '30px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}
                       onClick={() => {
@@ -452,12 +453,14 @@ function Content() {
                                   onActivate={() => updateSettings(enabled, speed, mode, pList)}
                                   onClick={() => updateSettings(enabled, speed, mode, pList)}
                                   style={{
-                                    flex: 1, height: '30px', display: 'flex', alignItems: 'center', paddingLeft: '12px', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                                    flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                                     background: focusedBtn === `gload-${name}` ? '#ffffff' : '#32353a',
                                     color: focusedBtn === `gload-${name}` ? '#000000' : '#ffffff'
                                   }}
                                 >
-                                  {name}
+                                  <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                                    {name}
+                                  </div>
                                 </Focusable>
                                 <Focusable
                                   // @ts-ignore
@@ -484,6 +487,7 @@ function Content() {
                           onChange={(e: any) => setGlobalPresetName(e.target.value)}
                           // @ts-ignore
                           placeholder={t("globalNamePlaceholder")}
+                          style={{ minHeight: '28px', height: '28px', fontSize: '13px' }}
                         />
                         
                         <Focusable
@@ -503,8 +507,6 @@ function Content() {
                         </Focusable>
                       </div>
                     )}
-
-                    <div style={{ height: '1px', background: '#32353a', margin: '2px 0 6px 0' }} />
 
                     <div style={{ fontSize: '12px', color: '#a0a0a0', textAlign: 'center', marginBottom: '6px', opacity: 0.9 }}>
                       {t("presetsHintTop")}
