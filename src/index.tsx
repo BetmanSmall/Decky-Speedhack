@@ -78,12 +78,6 @@ function Content() {
     if (!globalPresetName.trim()) return;
     call("save_global_preset_list", { name: globalPresetName.trim(), presets }).then(() => {
       loadGlobalPresets();
-      toaster.toast({
-        title: "Saved!",
-        body: `Global preset "${globalPresetName.trim()}" saved.`,
-        duration: 3000,
-      });
-      setShowGlobalManager(false);
     });
   };
 
@@ -462,21 +456,23 @@ function Content() {
                                     {name}
                                   </div>
                                 </Focusable>
-                                <Focusable
-                                  // @ts-ignore
-                                  focusable={true}
-                                  onFocus={() => setFocusedBtn(`gdel-${name}`)}
-                                  onBlur={() => setFocusedBtn(null)}
-                                  onActivate={() => deleteGlobalPresetList(name)}
-                                  onClick={() => deleteGlobalPresetList(name)}
-                                  style={{
-                                    width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
-                                    background: focusedBtn === `gdel-${name}` ? '#ffffff' : '#d32f2f',
-                                    color: focusedBtn === `gdel-${name}` ? '#000000' : '#ffffff'
-                                  }}
-                                >
-                                  X
-                                </Focusable>
+                                {name !== "Standard" && (
+                                  <Focusable
+                                    // @ts-ignore
+                                    focusable={true}
+                                    onFocus={() => setFocusedBtn(`gdel-${name}`)}
+                                    onBlur={() => setFocusedBtn(null)}
+                                    onActivate={() => deleteGlobalPresetList(name)}
+                                    onClick={() => deleteGlobalPresetList(name)}
+                                    style={{
+                                      width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                                      background: focusedBtn === `gdel-${name}` ? '#ffffff' : '#d32f2f',
+                                      color: focusedBtn === `gdel-${name}` ? '#000000' : '#ffffff'
+                                    }}
+                                  >
+                                    X
+                                  </Focusable>
+                                )}
                               </Focusable>
                             ))}
                           </div>
