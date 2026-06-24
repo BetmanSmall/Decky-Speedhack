@@ -9,7 +9,8 @@ import {
   ButtonItem,
   DropdownItem,
   definePlugin,
-  Router
+  Router,
+  Navigation
 } from "@decky/ui";
 import { useState, useEffect } from "react";
 import { FaTachometerAlt } from "react-icons/fa";
@@ -280,7 +281,7 @@ function Content() {
               <div style={{ marginBottom: '12px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
               <ButtonItem
                 layout="below"
-                onClick={() => Router.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
+                onClick={() => Navigation.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
               >
                 {t("openGithub")}
               </ButtonItem>
