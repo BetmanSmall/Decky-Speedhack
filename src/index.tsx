@@ -676,17 +676,22 @@ function Content() {
 
                   {activeGames.filter(g => g.mode === "native").length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                      <ButtonItem
-                        layout="below"
-                        bottomSeparator="none"
-                        onClick={() => setIsNativeExpanded(!isNativeExpanded)}
+                      <Focusable
                         // @ts-ignore
-                        style={{ height: '24px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}
+                        focusable={true}
+                        onActivate={() => setIsNativeExpanded(!isNativeExpanded)}
+                        onClick={() => setIsNativeExpanded(!isNativeExpanded)}
+                        onFocus={() => setFocusedBtn('toggle-native')}
+                        onBlur={() => setFocusedBtn(null)}
+                        style={{
+                          height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', cursor: 'pointer',
+                          background: focusedBtn === 'toggle-native' ? '#ffffff' : 'transparent',
+                          color: focusedBtn === 'toggle-native' ? '#000000' : '#a0a0a0',
+                          fontSize: '12px', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '1px'
+                        }}
                       >
-                        <div style={{ flex: 1, textAlign: 'center', fontSize: '13px', color: '#a0a0a0' }}>
-                          {t("nativeModsTitle")} ({activeGames.filter(g => g.mode === "native").length}) {isNativeExpanded ? '▲' : '▼'}
-                        </div>
-                      </ButtonItem>
+                        {t("nativeModsTitle")} ({activeGames.filter(g => g.mode === "native").length}) {isNativeExpanded ? '▲' : '▼'}
+                      </Focusable>
 
                       {isNativeExpanded && activeGames.filter(g => g.mode === "native").map((game) => {
                         // @ts-ignore
@@ -732,17 +737,22 @@ function Content() {
 
                   {activeGames.filter(g => g.mode === "proton").length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
-                      <ButtonItem
-                        layout="below"
-                        bottomSeparator="none"
-                        onClick={() => setIsProtonExpanded(!isProtonExpanded)}
+                      <Focusable
                         // @ts-ignore
-                        style={{ height: '24px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}
+                        focusable={true}
+                        onActivate={() => setIsProtonExpanded(!isProtonExpanded)}
+                        onClick={() => setIsProtonExpanded(!isProtonExpanded)}
+                        onFocus={() => setFocusedBtn('toggle-proton')}
+                        onBlur={() => setFocusedBtn(null)}
+                        style={{
+                          height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', cursor: 'pointer',
+                          background: focusedBtn === 'toggle-proton' ? '#ffffff' : 'transparent',
+                          color: focusedBtn === 'toggle-proton' ? '#000000' : '#a0a0a0',
+                          fontSize: '12px', textTransform: 'uppercase', fontWeight: 'bold', letterSpacing: '1px'
+                        }}
                       >
-                        <div style={{ flex: 1, textAlign: 'center', fontSize: '13px', color: '#a0a0a0' }}>
-                          {t("protonModsTitle")} ({activeGames.filter(g => g.mode === "proton").length}) {isProtonExpanded ? '▲' : '▼'}
-                        </div>
-                      </ButtonItem>
+                        {t("protonModsTitle")} ({activeGames.filter(g => g.mode === "proton").length}) {isProtonExpanded ? '▲' : '▼'}
+                      </Focusable>
 
                       {isProtonExpanded && activeGames.filter(g => g.mode === "proton").map((game) => {
                         // @ts-ignore
