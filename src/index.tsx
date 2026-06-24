@@ -24,7 +24,11 @@ function Content() {
   type Preset = { speed: number; key: string | null };
   const [mode, setMode] = useState<string>("native");
   const [appId, setAppId] = useState<string>("0");
-  const [activeGames, setActiveGames] = useState<string[]>([]);
+  type ActiveGame = { id: string; mode: string };
+  const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
+  const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(false);
+  const [isNativeExpanded, setIsNativeExpanded] = useState<boolean>(true);
+  const [isProtonExpanded, setIsProtonExpanded] = useState<boolean>(true);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
   const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
@@ -628,23 +632,164 @@ function Content() {
       </PanelSection>
 
       {activeGames.length > 0 && (
-        <PanelSection title={t("titleActiveMods")}>
-          {activeGames.map((id) => {
-            // @ts-ignore
-            const details = window.appDetailsStore?.GetAppDetails(parseInt(id));
-            const name = details?.strDisplayName || `${t("gameId")} ${id})`;
+        <PanelSection>
+          <PanelSectionRow>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+              <ButtonItem
+                layout="below"
+                bottomSeparator="none"
+                onClick={() => setIsActiveGamesExpanded(!isActiveGamesExpanded)}
+                // @ts-ignore
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0', height: '36px', borderRadius: '4px', fontSize: '14px'
+                }}
+              >
+                <div style={{ flex: 1, textAlign: 'center' }}>
+                  {t("titleActiveMods")} ({activeGames.length}) {isActiveGamesExpanded ? '▲' : '▼'}
+                </div>
+              </ButtonItem>
 
-            return (
-              <PanelSectionRow key={id}>
-                <ButtonItem
-                  layout="below"
-                  onClick={() => restoreGame(id)}
-                >
-                  {t("btnClear")} {name}
-                </ButtonItem>
-              </PanelSectionRow>
-            );
-          })}
+              {isActiveGamesExpanded && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
+                  
+                  {activeGames.length > 6 && (
+                    <Focusable
+                      // @ts-ignore
+                      focusable={true}
+                      onFocus={() => setFocusedBtn('clear-all-games')}
+                      onBlur={() => setFocusedBtn(null)}
+                      onActivate={() => {
+                        activeGames.forEach(g => restoreGame(g.id));
+                      }}
+                      onClick={() => {
+                        activeGames.forEach(g => restoreGame(g.id));
+                      }}
+                      style={{
+                        height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold', marginBottom: '4px',
+                        background: focusedBtn === 'clear-all-games' ? '#ffffff' : '#d32f2f',
+                        color: focusedBtn === 'clear-all-games' ? '#000000' : '#ffffff'
+                      }}
+                    >
+                      {t("clearAllActiveBtn")}
+                    </Focusable>
+                  )}
+
+                  {activeGames.filter(g => g.mode === "native").length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <ButtonItem
+                        layout="below"
+                        bottomSeparator="none"
+                        onClick={() => setIsNativeExpanded(!isNativeExpanded)}
+                        // @ts-ignore
+                        style={{ height: '24px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}
+                      >
+                        <div style={{ flex: 1, textAlign: 'center', fontSize: '13px', color: '#a0a0a0' }}>
+                          {t("nativeModsTitle")} ({activeGames.filter(g => g.mode === "native").length}) {isNativeExpanded ? '▲' : '▼'}
+                        </div>
+                      </ButtonItem>
+
+                      {isNativeExpanded && activeGames.filter(g => g.mode === "native").map((game) => {
+                        // @ts-ignore
+                        const details = window.appDetailsStore?.GetAppDetails(parseInt(game.id));
+                        const name = details?.strDisplayName || `${t("gameId")} ${game.id}`;
+                        return (
+                          <Focusable key={game.id} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
+                            <Focusable
+                              // @ts-ignore
+                              focusable={true}
+                              onFocus={() => setFocusedBtn(`gamen-${game.id}`)}
+                              onBlur={() => setFocusedBtn(null)}
+                              style={{
+                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px',
+                                background: focusedBtn === `gamen-${game.id}` ? '#ffffff' : '#32353a',
+                                color: focusedBtn === `gamen-${game.id}` ? '#000000' : '#ffffff'
+                              }}
+                            >
+                              <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                                {name}
+                              </div>
+                            </Focusable>
+                            <Focusable
+                              // @ts-ignore
+                              focusable={true}
+                              onFocus={() => setFocusedBtn(`gamedeln-${game.id}`)}
+                              onBlur={() => setFocusedBtn(null)}
+                              onActivate={() => restoreGame(game.id)}
+                              onClick={() => restoreGame(game.id)}
+                              style={{
+                                width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                                background: focusedBtn === `gamedeln-${game.id}` ? '#ffffff' : '#d32f2f',
+                                color: focusedBtn === `gamedeln-${game.id}` ? '#000000' : '#ffffff'
+                              }}
+                            >
+                              X
+                            </Focusable>
+                          </Focusable>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {activeGames.filter(g => g.mode === "proton").length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+                      <ButtonItem
+                        layout="below"
+                        bottomSeparator="none"
+                        onClick={() => setIsProtonExpanded(!isProtonExpanded)}
+                        // @ts-ignore
+                        style={{ height: '24px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'transparent' }}
+                      >
+                        <div style={{ flex: 1, textAlign: 'center', fontSize: '13px', color: '#a0a0a0' }}>
+                          {t("protonModsTitle")} ({activeGames.filter(g => g.mode === "proton").length}) {isProtonExpanded ? '▲' : '▼'}
+                        </div>
+                      </ButtonItem>
+
+                      {isProtonExpanded && activeGames.filter(g => g.mode === "proton").map((game) => {
+                        // @ts-ignore
+                        const details = window.appDetailsStore?.GetAppDetails(parseInt(game.id));
+                        const name = details?.strDisplayName || `${t("gameId")} ${game.id}`;
+                        return (
+                          <Focusable key={game.id} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
+                            <Focusable
+                              // @ts-ignore
+                              focusable={true}
+                              onFocus={() => setFocusedBtn(`gamep-${game.id}`)}
+                              onBlur={() => setFocusedBtn(null)}
+                              style={{
+                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px',
+                                background: focusedBtn === `gamep-${game.id}` ? '#ffffff' : '#32353a',
+                                color: focusedBtn === `gamep-${game.id}` ? '#000000' : '#ffffff'
+                              }}
+                            >
+                              <div style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '100%' }}>
+                                {name}
+                              </div>
+                            </Focusable>
+                            <Focusable
+                              // @ts-ignore
+                              focusable={true}
+                              onFocus={() => setFocusedBtn(`gamedelp-${game.id}`)}
+                              onBlur={() => setFocusedBtn(null)}
+                              onActivate={() => restoreGame(game.id)}
+                              onClick={() => restoreGame(game.id)}
+                              style={{
+                                width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                                background: focusedBtn === `gamedelp-${game.id}` ? '#ffffff' : '#d32f2f',
+                                color: focusedBtn === `gamedelp-${game.id}` ? '#000000' : '#ffffff'
+                              }}
+                            >
+                              X
+                            </Focusable>
+                          </Focusable>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                </div>
+              )}
+            </div>
+          </PanelSectionRow>
         </PanelSection>
       )}
 

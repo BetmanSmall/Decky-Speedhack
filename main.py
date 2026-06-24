@@ -106,11 +106,15 @@ class Plugin:
         }
 
     async def get_all_active_games(self):
-        """Возвращает список ID игр, у которых сейчас включен спидхак"""
+        """Возвращает список игр, у которых сейчас включен спидхак"""
         active_games = []
         for app_id, data in self.settings.items():
-            if data.get("enabled"):
-                active_games.append(app_id)
+            if app_id.isdigit() and data.get("enabled"):
+                mode = "native" if data.get("mode", "native") == "safe" else data.get("mode", "native")
+                active_games.append({
+                    "id": app_id,
+                    "mode": mode
+                })
         return active_games
 
     async def send_proton_signal(self, app_id: str, speed_factor: float):

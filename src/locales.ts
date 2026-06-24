@@ -44,6 +44,9 @@ export const translations = {
     globalLoadBtn: "Load",
     globalDeleteBtn: "Delete",
     globalNamePlaceholder: "Preset list name...",
+    nativeModsTitle: "Native",
+    protonModsTitle: "Proton",
+    clearAllActiveBtn: "Delete all active mods",
     btnBack: "Back",
   },
   ru: {
@@ -91,6 +94,9 @@ export const translations = {
     globalLoadBtn: "Загрузить",
     globalDeleteBtn: "Удалить",
     globalNamePlaceholder: "Название для сохранения...",
+    nativeModsTitle: "Native",
+    protonModsTitle: "Proton",
+    clearAllActiveBtn: "Удалить все активные моды",
     btnBack: "Назад",
   }
 };
