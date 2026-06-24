@@ -88,22 +88,7 @@ class Plugin:
             app_id = "0"
             
         game_settings = self.settings.get(app_id, {})
-        default_global = [
-            {"speed": 1.0, "key": "KEY_F1"},
-            {"speed": 10.0, "key": "KEY_F2"},
-            {"speed": 25.0, "key": "KEY_F3"},
-            {"speed": 50.0, "key": "KEY_F4"},
-            {"speed": 100.0, "key": "KEY_F5"},
-            {"speed": 250.0, "key": "KEY_F6"},
-            {"speed": 500.0, "key": "KEY_F7"},
-            {"speed": 1000.0, "key": "KEY_F8"},
-            {"speed": 2000.0, "key": "KEY_F9"},
-            {"speed": 5000.0, "key": "KEY_F10"},
-            {"speed": 10000.0, "key": "KEY_F11"}
-        ]
-        global_presets = self.settings.get("_global_presets", default_global)
-        
-        raw_presets = game_settings.get("presets", global_presets)
+        raw_presets = game_settings.get("presets", [])
         migrated_presets = []
         for p in raw_presets:
             if isinstance(p, (float, int)):
@@ -271,7 +256,24 @@ class Plugin:
 
     async def get_global_preset_lists(self, *args, **kwargs):
         """Возвращает все сохраненные глобальные списки пресетов"""
-        return self.settings.get("_global_preset_lists", {})
+        lists = self.settings.get("_global_preset_lists", {})
+        if "Standard" not in lists:
+            lists["Standard"] = [
+                {"speed": 1.0, "key": "KEY_F1"},
+                {"speed": 10.0, "key": "KEY_F2"},
+                {"speed": 25.0, "key": "KEY_F3"},
+                {"speed": 50.0, "key": "KEY_F4"},
+                {"speed": 100.0, "key": "KEY_F5"},
+                {"speed": 250.0, "key": "KEY_F6"},
+                {"speed": 500.0, "key": "KEY_F7"},
+                {"speed": 1000.0, "key": "KEY_F8"},
+                {"speed": 2000.0, "key": "KEY_F9"},
+                {"speed": 5000.0, "key": "KEY_F10"},
+                {"speed": 10000.0, "key": "KEY_F11"}
+            ]
+            self.settings["_global_preset_lists"] = lists
+            self.save_settings()
+        return lists
 
     async def save_global_preset_list(self, *args, **kwargs):
         """Сохраняет текущий список пресетов глобально"""
