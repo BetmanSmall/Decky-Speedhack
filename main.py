@@ -259,17 +259,16 @@ class Plugin:
         lists = self.settings.get("_global_preset_lists", {})
         if "Standard" not in lists:
             lists["Standard"] = [
-                {"speed": 1.0, "key": "KEY_F1"},
-                {"speed": 10.0, "key": "KEY_F2"},
-                {"speed": 25.0, "key": "KEY_F3"},
-                {"speed": 50.0, "key": "KEY_F4"},
-                {"speed": 100.0, "key": "KEY_F5"},
-                {"speed": 250.0, "key": "KEY_F6"},
-                {"speed": 500.0, "key": "KEY_F7"},
-                {"speed": 1000.0, "key": "KEY_F8"},
-                {"speed": 2000.0, "key": "KEY_F9"},
-                {"speed": 5000.0, "key": "KEY_F10"},
-                {"speed": 10000.0, "key": "KEY_F11"}
+                {"speed": 0.5, "key": "KEY_F1"},
+                {"speed": 1.0, "key": "KEY_F2"},
+                {"speed": 1.5, "key": "KEY_F3"},
+                {"speed": 2.0, "key": "KEY_F4"},
+                {"speed": 3.0, "key": "KEY_F5"},
+                {"speed": 5.0, "key": "KEY_F6"},
+                {"speed": 10.0, "key": "KEY_F7"},
+                {"speed": 25.0, "key": "KEY_F8"},
+                {"speed": 50.0, "key": "KEY_F9"},
+                {"speed": 100.0, "key": "KEY_F10"}
             ]
             self.settings["_global_preset_lists"] = lists
             self.save_settings()
