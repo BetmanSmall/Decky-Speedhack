@@ -10,7 +10,7 @@
       <b>Disclaimer:</b> Use this plugin at your own risk. The author assumes no responsibility for bans or account suspensions in online or multiplayer games. Please use it only in single-player games.
     </td>
     <td width="30%">
-      <video src="video.mp4" autoplay loop muted playsinline width="100%"></video>
+      <img src="video.gif" width="100%">
     </td>
   </tr>
 </table>
@@ -74,7 +74,7 @@ If you test the speedhack with other games, please let us know or open an issue 
       <b>Внимание:</b> Используйте плагин на свой страх и риск. Автор не несет ответственности за баны в онлайн-играх. Пожалуйста, используйте спидхак только в одиночном режиме.
     </td>
     <td width="30%">
-      <video src="video.avi" autoplay loop muted playsinline width="100%"></video>
+      <img src="video.gif" width="100%">
     </td>
   </tr>
 </table>
