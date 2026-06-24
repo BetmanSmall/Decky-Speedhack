@@ -10,7 +10,7 @@
       <b>Disclaimer:</b> Use this plugin at your own risk. The author assumes no responsibility for bans or account suspensions in online or multiplayer games. Please use it only in single-player games.
     </td>
     <td width="30%">
-      <video src="./video.mp4" width="100%"></video>
+      <video src="./video.mp4" autoplay loop muted playsinline width="100%"></video>
     </td>
   </tr>
 </table>
