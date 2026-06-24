@@ -11,6 +11,7 @@ The project consists of three tightly coupled components:
    - Uses `@decky/ui` components for rendering inside the Steam Deck overlay.
    - **Responsibilities**: 
      - Manages the user interface, active game detection, and state.
+     - Implements a **Global Presets Manager** for sharing speed presets across games, and an **Active Mods Manager** with collapsible nested categories (Native/Proton) to cleanly track and remove hooks.
      - Automatically parses `window.appDetailsStore` to detect the currently running game's `strCompatToolName`. If it contains `proton-speedhack-`, it defaults to `proton` mode; otherwise, it defaults to `safe` (LD_PRELOAD) mode.
      - Communicates with the Python backend via Decky Loader's IPC `call()` API.
      - Modifies Steam's `Launch Options` safely, storing original configurations in the backend database so they can be restored upon clearing.
@@ -45,7 +46,7 @@ When a user toggles Safe Mode ON:
 ### 2. Enabling Proton-SpeedHack Mode
 When a user toggles Proton Mode ON:
 1. The frontend does **not** inject `LD_PRELOAD` (because the user is using the `Proton-SpeedHack` compatibility tool which has its own built-in hooks).
-2. It injects specific environment variables required by Proton-SpeedHack: `SPEEDHACK_SPEED=1 SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down`.
+2. It injects specific environment variables required by Proton-SpeedHack: `SPEEDHACK_SPEED={newSpeed} SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down`. The `SPEEDHACK_SPEED` is dynamically updated whenever the user changes the slider, ensuring the game remembers its last state upon restart.
 3. Upon changing speed (via UI or Hotkey), `main.py` sends an advanced `SIGUSR1` payload to `steam.exe` to trigger a state machine flip in Proton.
 
 ### 3. Clearing / Restoring a Game

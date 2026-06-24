@@ -35,7 +35,11 @@ Works out of the box.
 For Proton games, standard LD_PRELOAD does not always work. This plugin integrates with a specialized compatibility layer.
 - **Mandatory Requirement:** You must install [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) on your Steam Deck.
 - After installing, go to your game's Properties -> Compatibility and force the use of `Proton-SpeedHack`.
-- Launch the game. Once inside, the default toggle key for the Proton-SpeedHack layer is **Page Down**.
+- Launch the game. Once inside, the default toggle key for the Proton-SpeedHack layer is **Page Down**. The plugin dynamically saves your exact speed value to the game's launch options, so it will remember your last speed upon restart.
+
+### Managers & Presets
+- **Global Presets Manager:** Save and load your favorite speed multipliers across all games.
+- **Active Mods Manager:** Easily track which games (Native or Proton) have active speedhacks. You can click a game to open its Steam Library page, or remove all speedhacks globally with one click.
 
 ### Setting up Hotkeys
 1. In the plugin menu, add a new speed preset.
@@ -95,7 +99,11 @@ If you test the speedhack with other games, please let us know or open an issue 
 Для игр через Proton классический метод работает не всегда. Поэтому плагин интегрируется со специальным слоем совместимости.
 - **Обязательное требование:** Установите [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) на ваш Steam Deck.
 - Зайдите в свойства нужной игры в Steam -> Совместимость и выберите `Proton-SpeedHack`.
-- Запустите игру. По умолчанию для активации/деактивации спидхака внутри игры используется клавиша **Page Down**.
+- Запустите игру. По умолчанию для активации/деактивации спидхака внутри игры используется клавиша **Page Down**. Плагин динамически сохраняет точное значение скорости в параметры запуска игры, поэтому при следующем запуске скорость восстановится автоматически.
+
+### Менеджеры и Пресеты
+- **Менеджер глобальных пресетов:** Сохраняйте и загружайте списки ваших любимых скоростей для использования в любой игре.
+- **Менеджер активных модов:** Отслеживайте все игры с активными спидхаками (с разделением на Native/Proton). Вы можете перейти на страницу игры в библиотеке по клику на её название, либо отключить спидхак во всех играх сразу с помощью специальной кнопки.
 
 ### Настройка горячих клавиш
 1. В меню плагина добавьте нужный пресет скорости.
