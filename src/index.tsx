@@ -704,8 +704,16 @@ function Content() {
                               focusable={true}
                               onFocus={() => setFocusedBtn(`gamen-${game.id}`)}
                               onBlur={() => setFocusedBtn(null)}
+                              onActivate={() => {
+                                Router.CloseSideMenus();
+                                Router.Navigate(`/library/app/${game.id}`);
+                              }}
+                              onClick={() => {
+                                Router.CloseSideMenus();
+                                Router.Navigate(`/library/app/${game.id}`);
+                              }}
                               style={{
-                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px',
+                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                                 background: focusedBtn === `gamen-${game.id}` ? '#ffffff' : '#32353a',
                                 color: focusedBtn === `gamen-${game.id}` ? '#000000' : '#ffffff'
                               }}
@@ -765,8 +773,16 @@ function Content() {
                               focusable={true}
                               onFocus={() => setFocusedBtn(`gamep-${game.id}`)}
                               onBlur={() => setFocusedBtn(null)}
+                              onActivate={() => {
+                                Router.CloseSideMenus();
+                                Router.Navigate(`/library/app/${game.id}`);
+                              }}
+                              onClick={() => {
+                                Router.CloseSideMenus();
+                                Router.Navigate(`/library/app/${game.id}`);
+                              }}
                               style={{
-                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px',
+                                flex: 1, height: '30px', minWidth: 0, display: 'flex', alignItems: 'center', paddingLeft: '12px', paddingRight: '8px', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                                 background: focusedBtn === `gamep-${game.id}` ? '#ffffff' : '#32353a',
                                 color: focusedBtn === `gamep-${game.id}` ? '#000000' : '#ffffff'
                               }}
