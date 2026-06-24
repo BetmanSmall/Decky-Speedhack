@@ -67,9 +67,8 @@ function Content() {
   const loadGlobalPresets = async () => {
     try {
       const res: any = await call("get_global_preset_lists");
-      if (res?.success !== false) {
-        setGlobalPresetLists(res?.result || {});
-      }
+      const data = res?.result !== undefined ? res.result : res;
+      setGlobalPresetLists(data || {});
     } catch (e) {
       console.warn("Failed to load global presets", e);
     }
