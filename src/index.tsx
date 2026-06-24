@@ -635,6 +635,7 @@ function Content() {
         <PanelSection>
           <PanelSectionRow>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
+              <div style={{ height: '1px', background: '#32353a', margin: '4px 0 8px 0' }} />
               <ButtonItem
                 layout="below"
                 bottomSeparator="none"
@@ -821,6 +822,7 @@ function Content() {
 
       <PanelSection>
         <PanelSectionRow>
+          <div style={{ height: '1px', background: '#32353a', margin: '8px 0 12px 0' }} />
           <DropdownItem
             label={t("language")}
             rgOptions={[
