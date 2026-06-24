@@ -176,7 +176,7 @@ function Content() {
       }
     } else if (newMode === "proton") {
       if (newEnabled) {
-        const protonStr = `SPEEDHACK_SPEED=1 SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down`;
+        const protonStr = `SPEEDHACK_SPEED=${newSpeed} SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down`;
         targetOptions = cleanOptions ? `${protonStr} ${cleanOptions}` : `${protonStr} %command%`;
       } else if (wasEnabled) {
         try {
