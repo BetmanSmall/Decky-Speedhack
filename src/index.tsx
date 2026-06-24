@@ -487,7 +487,6 @@ function Content() {
                           onChange={(e: any) => setGlobalPresetName(e.target.value)}
                           // @ts-ignore
                           placeholder={t("globalNamePlaceholder")}
-                          style={{ minHeight: '28px', height: '28px', fontSize: '13px' }}
                         />
                         
                         <Focusable
