@@ -138,7 +138,7 @@ function Content() {
     try {
       currentApp = Router.MainRunningApp?.appid?.toString() || "0";
       if (currentApp === "0") {
-        const urlMatch = window.location.pathname.match(/\/app\/(\d+)/);
+        const urlMatch = window.location.pathname.match(/\/(?:app|appproperties|library\/appproperties|collection\/[^\/]+)\/(\d+)/i) || window.location.pathname.match(/\/(\d{4,12})/);
         if (urlMatch) {
           currentApp = urlMatch[1];
         }
@@ -433,8 +433,8 @@ function Content() {
                   <ToggleField
                     label={t("protonToggleLabel")}
                     description={t("protonToggleDesc")}
-                    checked={protonToggle === 0}
-                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
+                    checked={protonToggle === 1}
+                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 1 : 0)}
                   />
                 </PanelSectionRow>
                 <PanelSectionRow>
