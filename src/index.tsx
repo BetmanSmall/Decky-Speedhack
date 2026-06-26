@@ -348,7 +348,6 @@ function Content() {
                           strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{mode === "native" ? t("instructionNative") : t("instructionProton")}</div>}
                           bDestructiveWarning={false}
                           onOK={() => {}}
-                          onOK={() => {}}
                           strOKButtonText="OK"
                         />
                       );
@@ -434,8 +433,8 @@ function Content() {
                   <ToggleField
                     label={t("protonToggleLabel")}
                     description={t("protonToggleDesc")}
-                    checked={protonToggle === 1}
-                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 1 : 0)}
+                    checked={protonToggle === 0}
+                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
                   />
                 </PanelSectionRow>
                 <PanelSectionRow>
