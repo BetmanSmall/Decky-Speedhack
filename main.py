@@ -102,7 +102,9 @@ class Plugin:
             "original_launch_options": game_settings.get("original_launch_options", ""),
             "mode": "native" if game_settings.get("mode", "native") == "safe" else game_settings.get("mode", "native"),
             "presets": migrated_presets,
-            "has_saved_mode": "mode" in game_settings
+            "has_saved_mode": "mode" in game_settings,
+            "proton_toggle": game_settings.get("proton_toggle", 1),
+            "proton_keys": game_settings.get("proton_keys", "page_down")
         }
 
     async def get_all_active_games(self):
