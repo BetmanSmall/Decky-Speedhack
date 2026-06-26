@@ -95,7 +95,22 @@ function Content() {
       'numlock': 'numlock', 'tab': 'tab'
     };
     
-    return specialMap[k] || k;
+    const finalKey = specialMap[k] || k;
+    
+    const allowedKeys = [
+      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+      'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+      'f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12',
+      'semicolon', 'plus', 'comma', 'minus', 'period', 'forward_slash', 'back_slash',
+      'left_bracket', 'right_bracket', 'quote', 'tilde', 'back', 'tab', 'enter',
+      'shift', 'control', 'alt', 'left_win', 'right_win', 'caps_lock', 'esc', 'space',
+      'page_up', 'page_down', 'end', 'home', 'insert', 'delete',
+      'up', 'down', 'left', 'right',
+      'num0', 'num1', 'num2', 'num3', 'num4', 'num5', 'num6', 'num7', 'num8', 'num9',
+      'multiply', 'add', 'separator', 'subtract', 'decimal', 'divide', 'numlock'
+    ];
+
+    return allowedKeys.includes(finalKey) ? finalKey : 'page_down';
   };
 
   const fetchActiveGames = async () => {
@@ -447,7 +462,7 @@ function Content() {
                         onBlur={() => setFocusedBtn(null)}
                         onActivate={() => {
                           setWaitingProtonKey(true);
-                          call("wait_key").then((res: any) => {
+                          call("wait_for_hotkey").then((res: any) => {
                             const data = res?.result !== undefined ? res.result : res;
                             if (data && data.key) {
                               const newKey = mapEvdevToProtonKey(data.key);
@@ -458,7 +473,7 @@ function Content() {
                         }}
                         onClick={() => {
                           setWaitingProtonKey(true);
-                          call("wait_key").then((res: any) => {
+                          call("wait_for_hotkey").then((res: any) => {
                             const data = res?.result !== undefined ? res.result : res;
                             if (data && data.key) {
                               const newKey = mapEvdevToProtonKey(data.key);
