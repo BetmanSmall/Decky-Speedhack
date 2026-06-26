@@ -466,16 +466,24 @@ function Content() {
 
                     {isProtonAdvancedExpanded && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px' }}>
-                        <ToggleField
-                          label={t("protonToggleLabel")}
-                          description={t("protonToggleDesc")}
-                          checked={protonToggle === 0}
-                          onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
-                        />
+                        <div style={{ fontSize: '12px', color: '#a0a0a0', fontStyle: 'italic', paddingBottom: '4px' }}>
+                          {t("protonAdvancedHint")}
+                        </div>
+                        <div style={{ whiteSpace: 'pre-wrap' }}>
+                          <ToggleField
+                            label={t("protonToggleLabel")}
+                            description={t("protonToggleDesc")}
+                            checked={protonToggle === 0}
+                            onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
+                          />
+                        </div>
                         
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <div style={{ fontSize: '12px', color: '#dedede', paddingBottom: '4px' }}>
+                          <div style={{ fontSize: '14px', color: '#ffffff' }}>
                             {t("protonKeyLabel")}
+                          </div>
+                          <div style={{ fontSize: '12px', color: '#a0a0a0', whiteSpace: 'pre-wrap', paddingBottom: '4px' }}>
+                            {t("protonKeyDesc")}
                           </div>
                           {protonKey.split(',').map((k, index, arr) => (
                       <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
