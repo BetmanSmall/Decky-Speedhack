@@ -457,7 +457,7 @@ function Content() {
                     <div style={{ fontSize: '12px', color: '#dedede', paddingBottom: '4px' }}>
                       {t("protonKeyLabel")}
                     </div>
-                    {protonKey.split(',').map((k, index) => (
+                    {protonKey.split(',').map((k, index, arr) => (
                       <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
                           // @ts-ignore
@@ -523,37 +523,31 @@ function Content() {
                             X
                           </Focusable>
                         )}
+                        {index === 0 && arr.length < 4 && (
+                          <Focusable
+                            // @ts-ignore
+                            focusable={true}
+                            onFocus={() => setFocusedBtn(`proton-key-add`)}
+                            onBlur={() => setFocusedBtn(null)}
+                            onActivate={() => {
+                              const newKeysList = [...protonKey.split(','), "page_down"];
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                            }}
+                            onClick={() => {
+                              const newKeysList = [...protonKey.split(','), "page_down"];
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                            }}
+                            style={{
+                              width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                              background: focusedBtn === 'proton-key-add' ? '#ffffff' : '#388e3c',
+                              color: focusedBtn === 'proton-key-add' ? '#000000' : '#ffffff'
+                            }}
+                          >
+                            +
+                          </Focusable>
+                        )}
                       </Focusable>
                     ))}
-                    
-                    {protonKey.split(',').length < 4 && (
-                      <Focusable
-                        // @ts-ignore
-                        focusable={true}
-                        onFocus={() => setFocusedBtn(`proton-key-add`)}
-                        onBlur={() => setFocusedBtn(null)}
-                        onActivate={() => {
-                          const newKeysList = [...protonKey.split(','), "page_down"];
-                          updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
-                        }}
-                        onClick={() => {
-                          const newKeysList = [...protonKey.split(','), "page_down"];
-                          updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
-                        }}
-                        style={{
-                          alignSelf: 'center',
-                          padding: '4px 12px',
-                          fontSize: '11px',
-                          borderRadius: '12px',
-                          cursor: 'pointer',
-                          background: focusedBtn === 'proton-key-add' ? '#ffffff' : 'rgba(255,255,255,0.1)',
-                          color: focusedBtn === 'proton-key-add' ? '#000000' : '#a0a0a0',
-                          marginTop: '2px'
-                        }}
-                      >
-                        + Добавить клавишу
-                      </Focusable>
-                    )}
                   </div>
                 </PanelSectionRow>
               </>
