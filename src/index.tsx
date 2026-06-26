@@ -551,7 +551,7 @@ function Content() {
                             X
                           </Focusable>
                         )}
-                        {index === 0 && arr.length < 4 && (
+                        {index === 0 && arr.length < 3 && (
                           <Focusable
                             // @ts-ignore
                             focusable={true}
