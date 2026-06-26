@@ -29,7 +29,7 @@ function Content() {
   const [appId, setAppId] = useState<string>("0");
   const [protonToggle, setProtonToggle] = useState<number>(1);
   const [protonKey, setProtonKey] = useState<string>("page_down");
-  const [waitingProtonKey, setWaitingProtonKey] = useState<boolean>(false);
+  const [waitingProtonKey, setWaitingProtonKey] = useState<number | null>(null);
   type ActiveGame = { id: string; mode: string };
   const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
   const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(false);
@@ -216,7 +216,7 @@ function Content() {
 
     let cleanOptions = currentOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so" SPEEDHACK_APPID=\d+/g, "").trim();
     cleanOptions = cleanOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so"[^%]*%command%/g, "").trim();
-    cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_]+/g, "").trim();
+    cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_,]+/g, "").trim();
     cleanOptions = cleanOptions.replace(/\s+/g, ' ').trim();
 
     let targetOptions = cleanOptions;
@@ -284,7 +284,7 @@ function Content() {
         originalOptions = details?.strLaunchOptions || "";
         originalOptions = originalOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so" SPEEDHACK_APPID=\d+/g, "").trim();
         originalOptions = originalOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so"[^%]*%command%/g, "").trim();
-        originalOptions = originalOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_]+/g, "").trim();
+        originalOptions = originalOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_,]+/g, "").trim();
         originalOptions = originalOptions.replace(/\s+/g, ' ').trim();
       }
 
@@ -453,45 +453,108 @@ function Content() {
                   />
                 </PanelSectionRow>
                 <PanelSectionRow>
-                  <Field label={t("protonKeyLabel")} description={t("protonKeyDesc")}>
-                    <Focusable style={{ width: '130px', display: 'flex' }} flow-children="horizontal">
+                  <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ fontSize: '12px', color: '#dedede', paddingBottom: '4px' }}>
+                      {t("protonKeyLabel")}
+                    </div>
+                    {protonKey.split(',').map((k, index) => (
+                      <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
+                        <Focusable
+                          // @ts-ignore
+                          focusable={true}
+                          onFocus={() => setFocusedBtn(`proton-key-${index}`)}
+                          onBlur={() => setFocusedBtn(null)}
+                          onActivate={() => {
+                            setWaitingProtonKey(index);
+                            call("wait_for_hotkey").then((res: any) => {
+                              const data = res?.result !== undefined ? res.result : res;
+                              if (data && data.key) {
+                                const newKey = mapEvdevToProtonKey(data.key);
+                                const newKeysList = protonKey.split(',');
+                                newKeysList[index] = newKey;
+                                updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                              }
+                              setWaitingProtonKey(null);
+                            }).catch(() => setWaitingProtonKey(null));
+                          }}
+                          onClick={() => {
+                            setWaitingProtonKey(index);
+                            call("wait_for_hotkey").then((res: any) => {
+                              const data = res?.result !== undefined ? res.result : res;
+                              if (data && data.key) {
+                                const newKey = mapEvdevToProtonKey(data.key);
+                                const newKeysList = protonKey.split(',');
+                                newKeysList[index] = newKey;
+                                updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                              }
+                              setWaitingProtonKey(null);
+                            }).catch(() => setWaitingProtonKey(null));
+                          }}
+                          style={{
+                            flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                            background: focusedBtn === `proton-key-${index}` ? '#ffffff' : '#32353a',
+                            color: focusedBtn === `proton-key-${index}` ? '#000000' : '#ffffff'
+                          }}
+                        >
+                          {waitingProtonKey === index ? '...' : (k ? k.replace('KEY_', '') : '⌨️')}
+                        </Focusable>
+                        {index > 0 && (
+                          <Focusable
+                            // @ts-ignore
+                            focusable={true}
+                            onFocus={() => setFocusedBtn(`proton-key-del-${index}`)}
+                            onBlur={() => setFocusedBtn(null)}
+                            onActivate={() => {
+                              const newKeysList = protonKey.split(',');
+                              newKeysList.splice(index, 1);
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                            }}
+                            onClick={() => {
+                              const newKeysList = protonKey.split(',');
+                              newKeysList.splice(index, 1);
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
+                            }}
+                            style={{
+                              width: '40px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold',
+                              background: focusedBtn === `proton-key-del-${index}` ? '#ffffff' : '#d32f2f',
+                              color: focusedBtn === `proton-key-del-${index}` ? '#000000' : '#ffffff'
+                            }}
+                          >
+                            X
+                          </Focusable>
+                        )}
+                      </Focusable>
+                    ))}
+                    
+                    {protonKey.split(',').length < 4 && (
                       <Focusable
                         // @ts-ignore
                         focusable={true}
-                        onFocus={() => setFocusedBtn(`proton-key`)}
+                        onFocus={() => setFocusedBtn(`proton-key-add`)}
                         onBlur={() => setFocusedBtn(null)}
                         onActivate={() => {
-                          setWaitingProtonKey(true);
-                          call("wait_for_hotkey").then((res: any) => {
-                            const data = res?.result !== undefined ? res.result : res;
-                            if (data && data.key) {
-                              const newKey = mapEvdevToProtonKey(data.key);
-                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKey);
-                            }
-                            setWaitingProtonKey(false);
-                          }).catch(() => setWaitingProtonKey(false));
+                          const newKeysList = [...protonKey.split(','), "page_down"];
+                          updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
                         }}
                         onClick={() => {
-                          setWaitingProtonKey(true);
-                          call("wait_for_hotkey").then((res: any) => {
-                            const data = res?.result !== undefined ? res.result : res;
-                            if (data && data.key) {
-                              const newKey = mapEvdevToProtonKey(data.key);
-                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKey);
-                            }
-                            setWaitingProtonKey(false);
-                          }).catch(() => setWaitingProtonKey(false));
+                          const newKeysList = [...protonKey.split(','), "page_down"];
+                          updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
                         }}
                         style={{
-                          flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
-                          background: focusedBtn === `proton-key` ? '#ffffff' : '#32353a',
-                          color: focusedBtn === `proton-key` ? '#000000' : '#ffffff'
+                          alignSelf: 'center',
+                          padding: '4px 12px',
+                          fontSize: '11px',
+                          borderRadius: '12px',
+                          cursor: 'pointer',
+                          background: focusedBtn === 'proton-key-add' ? '#ffffff' : 'rgba(255,255,255,0.1)',
+                          color: focusedBtn === 'proton-key-add' ? '#000000' : '#a0a0a0',
+                          marginTop: '2px'
                         }}
                       >
-                        {waitingProtonKey ? '...' : protonKey}
+                        + Добавить клавишу
                       </Focusable>
-                    </Focusable>
-                  </Field>
+                    )}
+                  </div>
                 </PanelSectionRow>
               </>
             )}

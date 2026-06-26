@@ -27,6 +27,21 @@ KEY_NAMES = {
     126: 'RIGHTMETA'
 }
 
+PROTON_VK_MAPPING = {
+    '0': 0x30, '1': 0x31, '2': 0x32, '3': 0x33, '4': 0x34, '5': 0x35, '6': 0x36, '7': 0x37, '8': 0x38, '9': 0x39,
+    'a': 0x41, 'b': 0x42, 'c': 0x43, 'd': 0x44, 'e': 0x45, 'f': 0x46, 'g': 0x47, 'h': 0x48, 'i': 0x49, 'j': 0x4A,
+    'k': 0x4B, 'l': 0x4C, 'm': 0x4D, 'n': 0x4E, 'o': 0x4F, 'p': 0x50, 'q': 0x51, 'r': 0x52, 's': 0x53, 't': 0x54,
+    'u': 0x55, 'v': 0x56, 'w': 0x57, 'x': 0x58, 'y': 0x59, 'z': 0x5A,
+    'f1': 0x70, 'f2': 0x71, 'f3': 0x72, 'f4': 0x73, 'f5': 0x74, 'f6': 0x75, 'f7': 0x76, 'f8': 0x77, 'f9': 0x78, 'f10': 0x79, 'f11': 0x7A, 'f12': 0x7B,
+    'semicolon': 0xBA, 'plus': 0xBB, 'comma': 0xBC, 'minus': 0xBD, 'period': 0xBE, 'forward_slash': 0xBF, 'back_slash': 0xDC,
+    'left_bracket': 0xDB, 'right_bracket': 0xDD, 'quote': 0xDE, 'tilde': 0xC0, 'back': 0x08, 'tab': 0x09, 'enter': 0x0D,
+    'shift': 0x10, 'control': 0x11, 'alt': 0x12, 'left_win': 0x5B, 'right_win': 0x5C, 'caps_lock': 0x14, 'esc': 0x1B, 'space': 0x20,
+    'page_up': 0x21, 'page_down': 0x22, 'end': 0x23, 'home': 0x24, 'insert': 0x2D, 'delete': 0x2E,
+    'up': 0x26, 'down': 0x28, 'left': 0x25, 'right': 0x27,
+    'num0': 0x60, 'num1': 0x61, 'num2': 0x62, 'num3': 0x63, 'num4': 0x64, 'num5': 0x65, 'num6': 0x66, 'num7': 0x67, 'num8': 0x68, 'num9': 0x69,
+    'multiply': 0x6A, 'add': 0x6B, 'separator': 0x6C, 'subtract': 0x6D, 'decimal': 0x6E, 'divide': 0x6F, 'numlock': 0x90
+}
+
 def get_keyboard_devices():
     devices = []
     if not os.path.exists('/dev/input'):
@@ -119,8 +134,8 @@ class Plugin:
                 })
         return active_games
 
-    async def send_proton_signal(self, app_id: str, speed_factor: float):
-        """Отправляет SIGUSR1 с payload'ом для Proton-SpeedHack"""
+    async def send_proton_signal(self, app_id: str, speed_factor: float, proton_toggle: int = 1, proton_keys: str = "page_down"):
+        """Отправляет SIGUSR1 и SIGUSR2 с payload'ом для Proton-SpeedHack"""
         try:
             # Найти PID steam.exe с нужным AppId
             steam_pid = None
@@ -143,16 +158,32 @@ class Plugin:
                 decky_plugin.logger.info(f"Proton-SpeedHack: процесс steam.exe для {app_id} не найден.")
                 return False
 
-            # Формируем payload (согласно исходному коду steam.cpp):
-            # Бит 0 (>> 0): update_toggle
-            # Бит 1 (>> 1): toggle_value
-            # Бит 2 (>> 2): toggle_speedhack
-            # Бит 3 (>> 3): toggle_keys
-            # Бит 4 (>> 4): update_speed
-            # Бит 5+ (>> 5): speed_value
+            # Формируем payload (согласно документации):
             speed_int = int(speed_factor * 10)
-            payload_speed = (1 << 4) | (speed_int << 5)
-            payload_toggle = (1 << 2)  # Бит 2: toggle_speedhack
+            
+            # SIGUSR1 Payload:
+            # Бит 1 (>> 0): update_toggle (1)
+            # Бит 2 (>> 1): toggle_value (proton_toggle)
+            # Бит 3 (>> 2): toggle_speedhack (0, мы не триггерим хак прямо сейчас, только обновляем настройки)
+            # Бит 4 (>> 3): update_speed (1) 
+            #   (но т.к. предыдущий код работал со сдвигом скорости на 5, мы оставим 5 для скорости, 
+            #    а обновление тумблера поместим в 0 и 1 биты)
+            payload_sigusr1 = (1 << 0) | (proton_toggle << 1) | (1 << 4) | (speed_int << 5)
+            payload_toggle = (1 << 2)  # Бит 2 (>> 2): toggle_speedhack (для двойного клика)
+            
+            # SIGUSR2 Payload:
+            keys_list = proton_keys.split(',')
+            vk_codes = []
+            for k in keys_list:
+                k = k.strip().lower()
+                vk = PROTON_VK_MAPPING.get(k, 0)
+                vk_codes.append(vk)
+            
+            # Дополняем до 4 кнопок нулями
+            while len(vk_codes) < 4:
+                vk_codes.append(0)
+                
+            payload_sigusr2 = (vk_codes[0] & 0xFF) | ((vk_codes[1] & 0xFF) << 8) | ((vk_codes[2] & 0xFF) << 16) | ((vk_codes[3] & 0xFF) << 24)
             
             # Отправляем сигналы через ctypes
             libc = ctypes.CDLL("libc.so.6")
@@ -167,27 +198,30 @@ class Plugin:
             
             import time
             
-            # 1. Отправляем сигнал обновления переменной скорости
-            val_speed = union_sigval()
-            val_speed.sival_int = payload_speed
-            res1 = sigqueue(steam_pid, signal.SIGUSR1, val_speed)
+            # Отправляем SIGUSR1 (скорость + тумблер)
+            val_sigusr1 = union_sigval()
+            val_sigusr1.sival_int = payload_sigusr1
+            res1 = sigqueue(steam_pid, signal.SIGUSR1, val_sigusr1)
             
-            # 2. Отправляем двойной toggle (эмуляция быстрого двойного нажатия Page Down)
-            # Это заставит Proton-SpeedHack применить новую скорость, 
-            # но в итоге оставит состояние хака таким же, каким оно было (ON -> OFF -> ON, или OFF -> ON -> OFF)
+            # Отправляем SIGUSR2 (кнопки)
+            val_sigusr2 = union_sigval()
+            val_sigusr2.sival_int = payload_sigusr2
+            res2 = sigqueue(steam_pid, signal.SIGUSR2, val_sigusr2)
+            
+            # Эмуляция двойного нажатия для мгновенного применения скорости, если игра уже работает
             val_toggle = union_sigval()
             val_toggle.sival_int = payload_toggle
             
             time.sleep(0.01)
-            res2 = sigqueue(steam_pid, signal.SIGUSR1, val_toggle)
-            time.sleep(0.01)
             res3 = sigqueue(steam_pid, signal.SIGUSR1, val_toggle)
+            time.sleep(0.01)
+            res4 = sigqueue(steam_pid, signal.SIGUSR1, val_toggle)
             
-            if res1 == 0 and res2 == 0 and res3 == 0:
-                decky_plugin.logger.info(f"Proton-SpeedHack: Тройной сигнал успешно отправлен (PID: {steam_pid}, скорость: {speed_factor})")
+            if res1 == 0 and res2 == 0 and res3 == 0 and res4 == 0:
+                decky_plugin.logger.info(f"Proton-SpeedHack: Сигналы успешно отправлены (PID: {steam_pid}, скорость: {speed_factor}, toggle: {proton_toggle}, keys: {proton_keys})")
                 return True
             else:
-                decky_plugin.logger.error(f"Proton-SpeedHack: Ошибка отправки сигнала (коды: {res1}, {res2}, {res3})")
+                decky_plugin.logger.error(f"Proton-SpeedHack: Ошибка отправки сигналов (коды: {res1}, {res2}, {res3}, {res4})")
                 return False
                 
         except Exception as e:
@@ -254,7 +288,8 @@ class Plugin:
         # Динамическое обновление для режима Proton-SpeedHack
         if mode == "proton":
             target_speed = speed_factor if enabled else 1.0
-            await self.send_proton_signal(app_id, target_speed)
+            # Запускаем таск отправки сигнала в фон, чтобы не блокировать интерфейс
+            asyncio.create_task(self.send_proton_signal(app_id, target_speed, proton_toggle, proton_keys))
         
         if enabled:
             launch_str = f'LD_PRELOAD="{self.speedhack_lib}" SPEEDHACK_APPID={app_id} SPEED_FACTOR={speed_factor} %command%'
