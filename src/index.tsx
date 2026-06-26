@@ -35,6 +35,7 @@ function Content() {
   const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(false);
   const [isNativeExpanded, setIsNativeExpanded] = useState<boolean>(true);
   const [isProtonExpanded, setIsProtonExpanded] = useState<boolean>(true);
+  const [isProtonAdvancedExpanded, setIsProtonAdvancedExpanded] = useState<boolean>(false);
   const [presets, setPresets] = useState<Preset[]>([]);
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
   const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
@@ -445,19 +446,38 @@ function Content() {
             {mode === "proton" && (
               <>
                 <PanelSectionRow>
-                  <ToggleField
-                    label={t("protonToggleLabel")}
-                    description={t("protonToggleDesc")}
-                    checked={protonToggle === 0}
-                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
-                  />
-                </PanelSectionRow>
-                <PanelSectionRow>
                   <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <div style={{ fontSize: '12px', color: '#dedede', paddingBottom: '4px' }}>
-                      {t("protonKeyLabel")}
-                    </div>
-                    {protonKey.split(',').map((k, index, arr) => (
+                    <Focusable
+                      // @ts-ignore
+                      focusable={true}
+                      onClick={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
+                      onActivate={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
+                      onFocus={() => setFocusedBtn('proton-advanced')}
+                      onBlur={() => setFocusedBtn(null)}
+                      style={{ 
+                        display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '6px 4px',
+                        background: focusedBtn === 'proton-advanced' ? '#32353a' : 'transparent',
+                        borderRadius: '4px'
+                      }}
+                    >
+                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Дополнительные параметры</div>
+                      <div style={{ fontSize: '12px' }}>{isProtonAdvancedExpanded ? '▲' : '▼'}</div>
+                    </Focusable>
+
+                    {isProtonAdvancedExpanded && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px' }}>
+                        <ToggleField
+                          label={t("protonToggleLabel")}
+                          description={t("protonToggleDesc")}
+                          checked={protonToggle === 0}
+                          onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
+                        />
+                        
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                          <div style={{ fontSize: '12px', color: '#dedede', paddingBottom: '4px' }}>
+                            {t("protonKeyLabel")}
+                          </div>
+                          {protonKey.split(',').map((k, index, arr) => (
                       <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
                           // @ts-ignore
@@ -548,6 +568,9 @@ function Content() {
                         )}
                       </Focusable>
                     ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </PanelSectionRow>
               </>
