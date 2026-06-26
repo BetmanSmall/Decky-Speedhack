@@ -207,6 +207,8 @@ class Plugin:
         if mode == "safe":
             mode = "native"
         presets = payload.get("presets", None)
+        proton_toggle = payload.get("proton_toggle", 1)
+        proton_keys = payload.get("proton_keys", "page_down")
         
         existing = self.settings.get(app_id, {})
         
@@ -230,7 +232,9 @@ class Plugin:
                 "enabled": enabled,
                 "speed_factor": speed_factor,
                 "original_launch_options": saved_orig,
-                "mode": mode
+                "mode": mode,
+                "proton_toggle": proton_toggle,
+                "proton_keys": proton_keys
             }
             # Сохраняем пресеты, если они переданы
             if presets is not None:

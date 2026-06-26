@@ -48,6 +48,13 @@ export const translations = {
     protonModsTitle: "Proton",
     clearAllActiveBtn: "Delete all active mods",
     btnBack: "Back",
+    protonToggleLabel: "Toggle Mode",
+    protonToggleDesc: "If disabled, the speedhack only works while the button is held down.",
+    protonKeyLabel: "In-game Button",
+    protonKeyDesc: "Key to activate speedhack",
+    instructionTitle: "How to Use",
+    instructionNative: "Linux / SteamOS Mode:\n1. Before launching, toggle 'Enable Speedhack' here to write launch options.\n2. Start the game.\n3. In-game, use the slider to change speed. You can toggle the hack on/off anytime. If disabled here, the speed will not change.",
+    instructionProton: "Windows (Proton) Mode:\n1. Ensure 'Proton-SpeedHack' compatibility layer is selected in game properties.\n2. Set your hotkey below (e.g. Page Down) and choose Toggle or Hold mode.\n3. In Steam Controller Settings, map a physical Deck button (like R4) to that keyboard key.\n4. Press it in-game to apply the selected speed.",
   },
   ru: {
     warnGetGames: "Speedhack: Не удалось получить активные игры",
@@ -98,5 +105,12 @@ export const translations = {
     protonModsTitle: "Proton",
     clearAllActiveBtn: "Удалить все активные моды",
     btnBack: "Назад",
+    protonToggleLabel: "Режим тумблера",
+    protonToggleDesc: "Если выключено, спидхак работает только пока кнопка нажата и удерживается.",
+    protonKeyLabel: "Кнопка в игре",
+    protonKeyDesc: "Клавиша для активации",
+    instructionTitle: "Как использовать",
+    instructionNative: "Режим Linux / SteamOS:\n1. До запуска игры включите 'Включить Speedhack' в этом меню. Это пропишет нужные параметры запуска.\n2. Запустите игру.\n3. В самой игре вы можете менять скорость и включать/выключать хак этим же ползунком и переключателем. Если хак выключен здесь - скорость меняться не будет.",
+    instructionProton: "Режим Windows (Proton):\n1. Убедитесь, что в свойствах игры выбран слой совместимости 'Proton-SpeedHack'.\n2. Назначьте ниже горячую клавишу (например, Page Down) и выберите режим её работы (тумблер или удержание).\n3. В настройках контроллера Steam Deck назначьте любую физическую кнопку (например, R4) на эту клавишу клавиатуры.\n4. Нажатие этой кнопки в игре активирует спидхак с выбранной скоростью.",
   }
 };

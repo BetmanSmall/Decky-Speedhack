@@ -10,7 +10,9 @@ import {
   DropdownItem,
   definePlugin,
   Router,
-  Navigation
+  Navigation,
+  showModal,
+  ConfirmModal
 } from "@decky/ui";
 import { useState, useEffect } from "react";
 import { FaTachometerAlt } from "react-icons/fa";
@@ -25,6 +27,9 @@ function Content() {
   type Preset = { speed: number; key: string | null };
   const [mode, setMode] = useState<string>("native");
   const [appId, setAppId] = useState<string>("0");
+  const [protonToggle, setProtonToggle] = useState<number>(1);
+  const [protonKey, setProtonKey] = useState<string>("page_down");
+  const [waitingProtonKey, setWaitingProtonKey] = useState<boolean>(false);
   type ActiveGame = { id: string; mode: string };
   const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
   const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(false);
@@ -55,6 +60,42 @@ function Content() {
   const updateLang = (newLang: "en" | "ru") => {
     setLang(newLang);
     localStorage.setItem("decky-speedhack-lang", newLang);
+  };
+
+  const mapEvdevToProtonKey = (evdevKey: string): string => {
+    let k = evdevKey.replace('KEY_', '').toLowerCase();
+    
+    // Numpad mapping
+    if (k.startsWith('kp')) {
+      if (k === 'kpdot') return 'decimal';
+      if (k === 'kpslash') return 'divide';
+      if (k === 'kpasterisk') return 'multiply';
+      if (k === 'kpminus') return 'subtract';
+      if (k === 'kpplus') return 'add';
+      if (k === 'kpenter') return 'enter';
+      if (k === 'kpcomma') return 'separator';
+      k = k.replace('kp', 'num');
+    }
+    
+    // Special keys mapping
+    const specialMap: Record<string, string> = {
+      'semicolon': 'semicolon', 'equal': 'plus', 'comma': 'comma',
+      'minus': 'minus', 'dot': 'period', 'slash': 'forward_slash',
+      'backslash': 'back_slash', 'leftbrace': 'left_bracket',
+      'rightbrace': 'right_bracket', 'apostrophe': 'quote',
+      'grave': 'tilde', 'backspace': 'back', 'enter': 'enter',
+      'leftshift': 'shift', 'rightshift': 'shift',
+      'leftctrl': 'control', 'rightctrl': 'control',
+      'leftalt': 'alt', 'rightalt': 'alt',
+      'leftmeta': 'left_win', 'rightmeta': 'right_win',
+      'capslock': 'caps_lock', 'esc': 'esc', 'space': 'space',
+      'pageup': 'page_up', 'pagedown': 'page_down', 'end': 'end',
+      'home': 'home', 'insert': 'insert', 'delete': 'delete',
+      'up': 'up', 'down': 'down', 'left': 'left', 'right': 'right',
+      'numlock': 'numlock', 'tab': 'tab'
+    };
+    
+    return specialMap[k] || k;
   };
 
   const fetchActiveGames = async () => {
@@ -129,6 +170,8 @@ function Content() {
           }
           setMode(initialMode);
           setPresets(data.presets || []);
+          setProtonToggle(data.proton_toggle !== undefined ? data.proton_toggle : 1);
+          setProtonKey(data.proton_keys || "page_down");
         }
       })
       .catch((e) => {
@@ -140,7 +183,7 @@ function Content() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const updateSettings = async (newEnabled: boolean, newSpeed: number, newMode: string = mode, newPresets: Preset[] = presets, fromText: boolean = false) => {
+  const updateSettings = async (newEnabled: boolean, newSpeed: number, newMode: string = mode, newPresets: Preset[] = presets, fromText: boolean = false, newProtonToggle: number = protonToggle, newProtonKey: string = protonKey) => {
     const wasEnabled = enabled;
     setEnabled(newEnabled);
     setSpeed(newSpeed);
@@ -149,6 +192,8 @@ function Content() {
     }
     setMode(newMode);
     setPresets(newPresets);
+    setProtonToggle(newProtonToggle);
+    setProtonKey(newProtonKey);
 
     // @ts-ignore
     const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
@@ -156,8 +201,7 @@ function Content() {
 
     let cleanOptions = currentOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so" SPEEDHACK_APPID=\d+/g, "").trim();
     cleanOptions = cleanOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so"[^%]*%command%/g, "").trim();
-    cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down/g, "").trim();
-    cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=1 SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down/g, "").trim();
+    cleanOptions = cleanOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_]+/g, "").trim();
     cleanOptions = cleanOptions.replace(/\s+/g, ' ').trim();
 
     let targetOptions = cleanOptions;
@@ -177,7 +221,7 @@ function Content() {
       }
     } else if (newMode === "proton") {
       if (newEnabled) {
-        const protonStr = `SPEEDHACK_SPEED=${newSpeed} SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down`;
+        const protonStr = `SPEEDHACK_SPEED=${newSpeed} SPEEDHACK_TOGGLE=${newProtonToggle} SPEEDHACK_KEYS=${newProtonKey}`;
         targetOptions = cleanOptions ? `${protonStr} ${cleanOptions}` : `${protonStr} %command%`;
       } else if (wasEnabled) {
         try {
@@ -190,7 +234,7 @@ function Content() {
       }
     }
 
-    await call("apply_game_settings", { app_id: appId, enabled: newEnabled, speed_factor: newSpeed, original_launch_options: cleanOptions, mode: newMode, presets: newPresets });
+    await call("apply_game_settings", { app_id: appId, enabled: newEnabled, speed_factor: newSpeed, original_launch_options: cleanOptions, mode: newMode, presets: newPresets, proton_toggle: newProtonToggle, proton_keys: newProtonKey });
 
     if (newMode === "native" && newEnabled && !wasEnabled) {
       toaster.toast({
@@ -225,8 +269,7 @@ function Content() {
         originalOptions = details?.strLaunchOptions || "";
         originalOptions = originalOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so" SPEEDHACK_APPID=\d+/g, "").trim();
         originalOptions = originalOptions.replace(/LD_PRELOAD="[^"]*speedhack\.so"[^%]*%command%/g, "").trim();
-        originalOptions = originalOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down/g, "").trim();
-        originalOptions = originalOptions.replace(/SPEEDHACK_SPEED=1 SPEEDHACK_TOGGLE=1 SPEEDHACK_KEYS=page_down/g, "").trim();
+        originalOptions = originalOptions.replace(/SPEEDHACK_SPEED=\d*\.?\d* SPEEDHACK_TOGGLE=[01] SPEEDHACK_KEYS=[a-z0-9_]+/g, "").trim();
         originalOptions = originalOptions.replace(/\s+/g, ' ').trim();
       }
 
@@ -291,8 +334,31 @@ function Content() {
           <>
             <PanelSectionRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '4px 0 12px 0', borderBottom: '1px solid #32353a', marginBottom: '8px' }}>
-                <div style={{ fontSize: '15px', color: '#fff', textAlign: 'center', marginBottom: '4px' }}>
-                  {t("modeLabel")}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px', gap: '8px' }}>
+                  <div style={{ fontSize: '15px', color: '#fff' }}>
+                    {t("modeLabel")}
+                  </div>
+                  <Focusable
+                    // @ts-ignore
+                    focusable={true}
+                    onClick={() => {
+                      showModal(
+                        <ConfirmModal
+                          strTitle={t("instructionTitle")}
+                          strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{mode === "native" ? t("instructionNative") : t("instructionProton")}</div>}
+                          bDestructiveWarning={false}
+                          onOK={() => {}}
+                          onOK={() => {}}
+                          strOKButtonText="OK"
+                        />
+                      );
+                    }}
+                    style={{
+                      width: '20px', height: '20px', borderRadius: '50%', background: '#32353a', color: '#fff', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold'
+                    }}
+                  >
+                    ?
+                  </Focusable>
                 </div>
                 <Focusable style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                   <ButtonItem
@@ -362,6 +428,59 @@ function Content() {
                 onChange={(val: boolean) => updateSettings(val, speed, mode)}
               />
             </PanelSectionRow>
+            {mode === "proton" && (
+              <>
+                <PanelSectionRow>
+                  <ToggleField
+                    label={t("protonToggleLabel")}
+                    description={t("protonToggleDesc")}
+                    checked={protonToggle === 1}
+                    onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 1 : 0)}
+                  />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                  <Field label={t("protonKeyLabel")} description={t("protonKeyDesc")}>
+                    <Focusable style={{ width: '130px', display: 'flex' }} flow-children="horizontal">
+                      <Focusable
+                        // @ts-ignore
+                        focusable={true}
+                        onFocus={() => setFocusedBtn(`proton-key`)}
+                        onBlur={() => setFocusedBtn(null)}
+                        onActivate={() => {
+                          setWaitingProtonKey(true);
+                          call("wait_key").then((res: any) => {
+                            const data = res?.result !== undefined ? res.result : res;
+                            if (data && data.key) {
+                              const newKey = mapEvdevToProtonKey(data.key);
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKey);
+                            }
+                            setWaitingProtonKey(false);
+                          }).catch(() => setWaitingProtonKey(false));
+                        }}
+                        onClick={() => {
+                          setWaitingProtonKey(true);
+                          call("wait_key").then((res: any) => {
+                            const data = res?.result !== undefined ? res.result : res;
+                            if (data && data.key) {
+                              const newKey = mapEvdevToProtonKey(data.key);
+                              updateSettings(enabled, speed, mode, presets, false, protonToggle, newKey);
+                            }
+                            setWaitingProtonKey(false);
+                          }).catch(() => setWaitingProtonKey(false));
+                        }}
+                        style={{
+                          flex: 1, height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                          background: focusedBtn === `proton-key` ? '#ffffff' : '#32353a',
+                          color: focusedBtn === `proton-key` ? '#000000' : '#ffffff'
+                        }}
+                      >
+                        {waitingProtonKey ? '...' : protonKey}
+                      </Focusable>
+                    </Focusable>
+                  </Field>
+                </PanelSectionRow>
+              </>
+            )}
             <PanelSectionRow>
               <Field label={t("customSpeedInput")}>
                 <div style={{ width: '130px' }}>
