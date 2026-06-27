@@ -63,6 +63,21 @@ function Content() {
     localStorage.setItem("decky-speedhack-lang", newLang);
   };
 
+  const getSmartKeys = (keysString: string, t: any) => {
+    const keysArr = keysString.split(',').map(k => k.trim()).filter(k => k);
+    if (keysArr.length === 0) return "";
+    
+    const displayKeys = keysArr.map(k => {
+      const parts = k.split('_');
+      return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+    });
+    
+    if (keysArr.length > 1) {
+       return `${t("simultaneously")}${displayKeys.join(' + ')} `;
+    }
+    return `${displayKeys[0]} `;
+  };
+
   const mapEvdevToProtonKey = (evdevKey: string): string => {
     let k = evdevKey.replace('KEY_', '').toLowerCase();
     
@@ -251,14 +266,6 @@ function Content() {
     }
 
     await call("apply_game_settings", { app_id: appId, enabled: newEnabled, speed_factor: newSpeed, original_launch_options: cleanOptions, mode: newMode, presets: newPresets, proton_toggle: newProtonToggle, proton_keys: newProtonKey });
-
-    if (newMode === "native" && newEnabled && !wasEnabled) {
-      toaster.toast({
-        title: t("toastNativeOnTitle"),
-        body: t("toastNativeOnBody"),
-        duration: 4000,
-      });
-    }
 
     try {
       if (targetOptions !== details?.strLaunchOptions) {
@@ -479,7 +486,9 @@ function Content() {
                   </Focusable>
                 </Focusable>
                 <div style={{ fontSize: '12px', color: '#a0a0a0', lineHeight: '1.4', textAlign: 'center' }}>
-                  {(!enabled) ? t("enableDesc") : (mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc"))}
+                  {(!enabled) ? t("enableDesc") : (mode === "native" ? 
+                    t("modeNativeDesc").replace('{keys}', getSmartKeys(protonKey, t)) : 
+                    t("modeProtonDesc").replace('{keys}', getSmartKeys(protonKey, t)))}
                 </div>
               </div>
             </PanelSectionRow>
@@ -489,48 +498,46 @@ function Content() {
                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
             </PanelSectionRow>
-            {enabled && (
-              <>
-                <PanelSectionRow>
-                  <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <Focusable
-                      // @ts-ignore
-                      focusable={true}
-                      onClick={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
-                      onActivate={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
-                      onFocus={() => setFocusedBtn('proton-advanced')}
-                      onBlur={() => setFocusedBtn(null)}
-                      style={{ 
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '6px 4px',
-                        background: focusedBtn === 'proton-advanced' ? '#32353a' : 'transparent',
-                        borderRadius: '4px'
-                      }}
-                    >
-                      <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Дополнительные параметры</div>
-                      <div style={{ fontSize: '12px' }}>{isProtonAdvancedExpanded ? '▲' : '▼'}</div>
-                    </Focusable>
+            <PanelSectionRow>
+              <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <Focusable
+                  // @ts-ignore
+                  focusable={true}
+                  onClick={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
+                  onActivate={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
+                  onFocus={() => setFocusedBtn('proton-advanced')}
+                  onBlur={() => setFocusedBtn(null)}
+                  style={{ 
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '6px 4px',
+                    background: focusedBtn === 'proton-advanced' ? '#32353a' : 'transparent',
+                    borderRadius: '4px'
+                  }}
+                >
+                  <div style={{ fontSize: '13px', fontWeight: 'bold' }}>Дополнительные параметры</div>
+                  <div style={{ fontSize: '12px' }}>{isProtonAdvancedExpanded ? '▲' : '▼'}</div>
+                </Focusable>
 
-                    {isProtonAdvancedExpanded && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px' }}>
-                        <div style={{ fontSize: '12px', color: '#a0a0a0', fontStyle: 'italic', paddingBottom: '4px' }}>
-                          {t("protonAdvancedHint")}
-                        </div>
-                        <div style={{ whiteSpace: 'pre-wrap' }}>
-                          <ToggleField
-                            label={t("protonToggleLabel")}
-                            description={t("protonToggleDesc")}
-                            checked={protonToggle === 0}
-                            onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
-                          />
-                        </div>
-                        
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          <div style={{ fontSize: '14px', color: '#ffffff' }}>
-                            {t("protonKeyLabel")}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#a0a0a0', whiteSpace: 'pre-wrap', paddingBottom: '4px' }}>
-                            {t("protonKeyDesc")}
-                          </div>
+                {isProtonAdvancedExpanded && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '10px' }}>
+                    <div style={{ fontSize: '12px', color: '#a0a0a0', fontStyle: 'italic', paddingBottom: '4px' }}>
+                      {t("protonAdvancedHint")}
+                    </div>
+                    <div style={{ whiteSpace: 'pre-wrap' }}>
+                      <ToggleField
+                        label={t("protonToggleLabel")}
+                        description={t("protonToggleDesc")}
+                        checked={protonToggle === 0}
+                        onChange={(val: boolean) => updateSettings(enabled, speed, mode, presets, false, val ? 0 : 1)}
+                      />
+                    </div>
+                    
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                      <div style={{ fontSize: '14px', color: '#ffffff' }}>
+                        {t("protonKeyLabel")}
+                      </div>
+                      <div style={{ fontSize: '12px', color: '#a0a0a0', whiteSpace: 'pre-wrap', paddingBottom: '4px' }}>
+                        {t("protonKeyDesc").replace('{keys}', getSmartKeys(protonKey, t))}
+                      </div>
                           {protonKey.split(',').map((k, index, arr) => (
                       <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
@@ -624,12 +631,13 @@ function Content() {
                     ))}
                         </div>
                       </div>
-                    )}
-                  </div>
-                </PanelSectionRow>
-              </>
-            )}
-            <PanelSectionRow>
+                )}
+              </div>
+            </PanelSectionRow>
+
+            {enabled && (
+              <>
+              <PanelSectionRow>
               <Field label={t("customSpeedInput")}>
                 <div style={{ width: '130px' }}>
                   <TextField
@@ -895,6 +903,8 @@ function Content() {
                 )}
               </div>
             </PanelSectionRow>
+              </>
+            )}
           </>
         )}
       </PanelSection>
