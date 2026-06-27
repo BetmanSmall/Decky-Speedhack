@@ -498,6 +498,8 @@ function Content() {
                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
             </PanelSectionRow>
+            {enabled && (
+              <>
             <PanelSectionRow>
               <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <Focusable
@@ -635,8 +637,6 @@ function Content() {
               </div>
             </PanelSectionRow>
 
-            {enabled && (
-              <>
               <PanelSectionRow>
               <Field label={t("customSpeedInput")}>
                 <div style={{ width: '130px' }}>
