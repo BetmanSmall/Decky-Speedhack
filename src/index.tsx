@@ -350,13 +350,26 @@ function Content() {
           <>
             <PanelSectionRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '4px 0 12px 0', borderBottom: '1px solid #32353a', marginBottom: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px', gap: '8px' }}>
+                <Focusable style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px', gap: '8px' }} flow-children="horizontal">
                   <div style={{ fontSize: '15px', color: '#fff' }}>
                     {t("modeLabel")}
                   </div>
                   <Focusable
                     // @ts-ignore
                     focusable={true}
+                    onFocus={() => setFocusedBtn('instruction-btn')}
+                    onBlur={() => setFocusedBtn(null)}
+                    onActivate={() => {
+                      showModal(
+                        <ConfirmModal
+                          strTitle={t("instructionTitle")}
+                          strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{mode === "native" ? t("instructionNative") : t("instructionProton")}</div>}
+                          bDestructiveWarning={false}
+                          onOK={() => {}}
+                          strOKButtonText="OK"
+                        />
+                      );
+                    }}
                     onClick={() => {
                       showModal(
                         <ConfirmModal
@@ -369,12 +382,15 @@ function Content() {
                       );
                     }}
                     style={{
-                      width: '20px', height: '20px', borderRadius: '50%', background: '#32353a', color: '#fff', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold'
+                      width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold',
+                      background: focusedBtn === 'instruction-btn' ? '#ffffff' : '#32353a',
+                      color: focusedBtn === 'instruction-btn' ? '#000000' : '#ffffff',
+                      fontSize: '12px'
                     }}
                   >
                     ?
                   </Focusable>
-                </div>
+                </Focusable>
                 <Focusable style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                   <ButtonItem
                     layout="below"
