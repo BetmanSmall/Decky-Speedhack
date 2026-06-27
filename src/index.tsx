@@ -391,24 +391,41 @@ function Content() {
                     ?
                   </Focusable>
                 </Focusable>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
-                  <Focusable style={{ display: 'flex', gap: '6px', width: '100%' }} flow-children="horizontal">
-                    <ButtonItem
-                      layout="below"
-                      bottomSeparator="none"
-                      onClick={() => updateSettings(true, speed, "native", presets, false)}
+                <Focusable style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
+                  <Focusable style={{ display: 'flex', flexDirection: 'row', gap: '4px', width: '100%' }} flow-children="horizontal">
+                    <Focusable
                       // @ts-ignore
                       focusable={true}
+                      onActivate={() => updateSettings(true, speed, "native", presets, false)}
+                      onClick={() => updateSettings(true, speed, "native", presets, false)}
                       style={{
-                        flex: 1, width: '50%', minWidth: '0', padding: '0 8px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: enabled && mode === "native" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
+                        flex: 1, height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: enabled && mode === "native" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
                       {t("modeNative")}
-                    </ButtonItem>
-                    <ButtonItem
-                      layout="below"
-                      bottomSeparator="none"
+                    </Focusable>
+                    <Focusable
+                      // @ts-ignore
+                      focusable={true}
+                      onActivate={async () => {
+                          const res: any = await call("check_proton_speedhack", { app_id: appId });
+                          const isProton = res?.result !== undefined ? res.result : res;
+                          if (isProton === false) {
+                              showModal(
+                                  <ConfirmModal
+                                      strTitle={t("modeProton")}
+                                      strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{t("protonCompatWarn")}</div>}
+                                      bDestructiveWarning={false}
+                                      onOK={() => {}}
+                                      strOKButtonText="OK"
+                                  />
+                              );
+                              return;
+                          }
+                          updateSettings(true, speed, "proton", presets, false);
+                      }}
                       onClick={async () => {
                           const res: any = await call("check_proton_speedhack", { app_id: appId });
                           const isProton = res?.result !== undefined ? res.result : res;
@@ -426,32 +443,29 @@ function Content() {
                           }
                           updateSettings(true, speed, "proton", presets, false);
                       }}
-                      // @ts-ignore
-                      focusable={true}
                       style={{
-                        flex: 1, width: '50%', minWidth: '0', padding: '0 8px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: enabled && mode === "proton" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
+                        flex: 1, height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        background: enabled && mode === "proton" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
                       {t("modeProton")}
-                    </ButtonItem>
+                    </Focusable>
                   </Focusable>
-                  <Focusable style={{ display: 'flex', width: '100%' }} flow-children="horizontal">
-                    <ButtonItem
-                      layout="below"
-                      bottomSeparator="none"
-                      onClick={() => updateSettings(false, speed, mode, presets, false)}
-                      // @ts-ignore
-                      focusable={true}
-                      style={{
-                        flex: 1, width: '100%', minWidth: '0', padding: '0 8px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: !enabled ? '#ff4d4d' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
-                      }}
-                    >
-                      {t("offMode")}
-                    </ButtonItem>
+                  <Focusable
+                    // @ts-ignore
+                    focusable={true}
+                    onActivate={() => updateSettings(false, speed, mode, presets, false)}
+                    onClick={() => updateSettings(false, speed, mode, presets, false)}
+                    style={{
+                      width: '100%', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      background: !enabled ? '#ff4d4d' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                      boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                    }}
+                  >
+                    {t("offMode")}
                   </Focusable>
-                </div>
+                </Focusable>
                 <div style={{ fontSize: '12px', color: '#a0a0a0', lineHeight: '1.4', textAlign: 'center' }}>
                   {(!enabled) ? t("enableDesc") : (mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc"))}
                 </div>
