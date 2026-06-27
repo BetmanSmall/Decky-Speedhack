@@ -147,6 +147,31 @@ class Plugin:
                 })
         return active_games
 
+    async def check_proton_speedhack(self, app_id: str):
+        """Читает config.vdf и проверяет, выбран ли proton-speedhack для данной игры"""
+        import re
+        path1 = os.path.expanduser("~/.steam/steam/config/config.vdf")
+        path2 = os.path.expanduser("~/.local/share/Steam/config/config.vdf")
+        content = ""
+        if os.path.exists(path1):
+            with open(path1, "r") as f: content = f.read()
+        elif os.path.exists(path2):
+            with open(path2, "r") as f: content = f.read()
+        else:
+            return False
+            
+        # Проверяем для конкретной игры
+        pattern = f'"{app_id}"\\s*{{[^}}]*"name"\\s*"proton-speedhack[^"]*"'
+        if re.search(pattern, content, re.IGNORECASE):
+            return True
+            
+        # Проверяем глобальную настройку
+        pattern_global = r'"0"\s*\{[^}]*"name"\s*"proton-speedhack[^"]*"'
+        if re.search(pattern_global, content, re.IGNORECASE):
+            return True
+            
+        return False
+
     async def send_proton_signal(self, app_id: str, speed_factor: float, proton_toggle: int = 1, proton_keys: str = "page_down"):
         """Отправляет SIGUSR1 и SIGUSR2 с payload'ом для Proton-SpeedHack"""
         try:
