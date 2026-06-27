@@ -154,8 +154,8 @@ class Plugin:
         decky_plugin.logger.info(f"check_proton_speedhack called for app_id: {app_id}")
         
         import re
-        path1 = os.path.expanduser("~/.steam/steam/config/config.vdf")
-        path2 = os.path.expanduser("~/.local/share/Steam/config/config.vdf")
+        path1 = "/home/deck/.steam/steam/config/config.vdf"
+        path2 = "/home/deck/.local/share/Steam/config/config.vdf"
         content = ""
         if os.path.exists(path1):
             with open(path1, "r") as f: content = f.read()
