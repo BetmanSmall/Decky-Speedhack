@@ -147,8 +147,12 @@ class Plugin:
                 })
         return active_games
 
-    async def check_proton_speedhack(self, app_id: str):
+    async def check_proton_speedhack(self, *args, **kwargs):
         """Читает config.vdf и проверяет, выбран ли proton-speedhack для данной игры"""
+        payload = kwargs if kwargs else (args[0] if args and isinstance(args[0], dict) else {})
+        app_id = payload.get("app_id", "0")
+        decky_plugin.logger.info(f"check_proton_speedhack called for app_id: {app_id}")
+        
         import re
         path1 = os.path.expanduser("~/.steam/steam/config/config.vdf")
         path2 = os.path.expanduser("~/.local/share/Steam/config/config.vdf")
@@ -158,18 +162,22 @@ class Plugin:
         elif os.path.exists(path2):
             with open(path2, "r") as f: content = f.read()
         else:
+            decky_plugin.logger.info("config.vdf not found")
             return False
             
         # Проверяем для конкретной игры
         pattern = f'"{app_id}"\\s*{{[^}}]*"name"\\s*"proton-speedhack[^"]*"'
         if re.search(pattern, content, re.IGNORECASE):
+            decky_plugin.logger.info(f"Found specific match for {app_id}")
             return True
             
         # Проверяем глобальную настройку
         pattern_global = r'"0"\s*\{[^}]*"name"\s*"proton-speedhack[^"]*"'
         if re.search(pattern_global, content, re.IGNORECASE):
+            decky_plugin.logger.info("Found global match")
             return True
             
+        decky_plugin.logger.info("No match found")
         return False
 
     async def send_proton_signal(self, app_id: str, speed_factor: float, proton_toggle: int = 1, proton_keys: str = "page_down"):
