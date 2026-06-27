@@ -493,7 +493,7 @@ function Content() {
               </div>
             </PanelSectionRow>
             <PanelSectionRow>
-              <div style={{ padding: '0 0 12px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center', borderBottom: '1px solid #32353a', marginBottom: '8px' }}>
+              <div style={{ padding: '0 0 12px 0', fontSize: '13px', color: '#a0a0a0', textAlign: 'center', borderBottom: enabled ? '1px solid #32353a' : 'none', marginBottom: enabled ? '8px' : '0' }}>
                 {t("selectedGame")} {/* @ts-ignore */}
                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
