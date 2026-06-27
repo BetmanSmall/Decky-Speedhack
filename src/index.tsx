@@ -396,11 +396,15 @@ function Content() {
                     <Focusable
                       // @ts-ignore
                       focusable={true}
+                      onFocus={() => setFocusedBtn("mode-native")}
+                      onBlur={() => setFocusedBtn(null)}
                       onActivate={() => updateSettings(true, speed, "native", presets, false)}
                       onClick={() => updateSettings(true, speed, "native", presets, false)}
                       style={{
                         flex: 1, height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: enabled && mode === "native" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                        background: focusedBtn === "mode-native" ? '#ffffff' : (enabled && mode === "native" ? '#1a9fff' : '#32363e'), 
+                        color: focusedBtn === "mode-native" ? '#000000' : '#fff', 
+                        fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                         boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
@@ -409,6 +413,8 @@ function Content() {
                     <Focusable
                       // @ts-ignore
                       focusable={true}
+                      onFocus={() => setFocusedBtn("mode-proton")}
+                      onBlur={() => setFocusedBtn(null)}
                       onActivate={async () => {
                           const res: any = await call("check_proton_speedhack", { app_id: appId });
                           const isProton = res?.result !== undefined ? res.result : res;
@@ -445,7 +451,9 @@ function Content() {
                       }}
                       style={{
                         flex: 1, height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        background: enabled && mode === "proton" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                        background: focusedBtn === "mode-proton" ? '#ffffff' : (enabled && mode === "proton" ? '#1a9fff' : '#32363e'), 
+                        color: focusedBtn === "mode-proton" ? '#000000' : '#fff', 
+                        fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                         boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
@@ -455,11 +463,15 @@ function Content() {
                   <Focusable
                     // @ts-ignore
                     focusable={true}
+                    onFocus={() => setFocusedBtn("mode-off")}
+                    onBlur={() => setFocusedBtn(null)}
                     onActivate={() => updateSettings(false, speed, mode, presets, false)}
                     onClick={() => updateSettings(false, speed, mode, presets, false)}
                     style={{
                       width: '100%', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: !enabled ? '#ff4d4d' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
+                      background: focusedBtn === "mode-off" ? '#ffffff' : (!enabled ? '#ff4d4d' : '#32363e'), 
+                      color: focusedBtn === "mode-off" ? '#000000' : '#fff', 
+                      fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
                       boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
                     }}
                   >
