@@ -344,13 +344,13 @@ function Content() {
         {appId === "0" ? (
           <PanelSectionRow>
             <div style={{ padding: '8px 0', textAlign: 'center', color: '#a0a0a0' }}>
-              <div style={{ marginBottom: '12px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
               <ButtonItem
                 layout="below"
                 onClick={() => Navigation.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
               >
                 {t("openGithub")}
               </ButtonItem>
+              <div style={{ marginTop: '16px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
             </div>
           </PanelSectionRow>
         ) : (
