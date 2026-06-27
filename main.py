@@ -60,6 +60,17 @@ def get_keyboard_devices():
                 pass
     return devices
 
+def evdev_to_proton(evdev_key: str) -> str:
+    k = evdev_key.replace("KEY_", "").lower()
+    if k in ['leftshift', 'rightshift']: return 'shift'
+    if k in ['leftctrl', 'rightctrl']: return 'control'
+    if k in ['leftalt', 'rightalt']: return 'alt'
+    if k in ['leftmeta', 'rightmeta']: return 'left_win'
+    if k == 'pagedown': return 'page_down'
+    if k == 'pageup': return 'page_up'
+    if k == 'kpenter': return 'enter'
+    return k
+
 class Plugin:
     settings_file = os.path.join(decky_plugin.DECKY_PLUGIN_SETTINGS_DIR, 'settings.json')
     speedhack_lib = os.path.join(decky_plugin.DECKY_PLUGIN_DIR, 'backend', 'out', 'speedhack.so')
@@ -70,6 +81,8 @@ class Plugin:
         self.running = False
         self.waiting_for_key = False
         self.last_pressed_key = None
+        self.pressed_proton_keys = set()
+        self.linux_active = {}
 
     def load_settings(self):
         """Загрузка конфигурации для каждой игры"""
@@ -280,8 +293,17 @@ class Plugin:
         
         # Динамическое обновление множителя "на лету"
         try:
+            val = 1.0
+            if enabled:
+                if mode == "native":
+                    # For native (Linux) mode, we start off (1.0) unless it was already toggled active
+                    is_active = self.linux_active.get(app_id, False)
+                    val = speed_factor if is_active else 1.0
+                else:
+                    val = speed_factor
+                    
             with open(f"/tmp/decky_speedhack_{app_id}", "w") as f:
-                f.write(str(speed_factor if enabled else 1.0))
+                f.write(str(val))
         except Exception as e:
             decky_plugin.logger.error(f"Не удалось записать динамический конфиг: {e}")
         
@@ -413,15 +435,16 @@ class Plugin:
                         break
                     
                     tv_sec, tv_usec, ev_type, ev_code, ev_value = struct.unpack(EVENT_FORMAT, chunk)
-                    if ev_type == 1 and ev_value == 1:
+                    if ev_type == 1 and ev_value in [0, 1]:
                         key_name = f"KEY_{KEY_NAMES.get(ev_code, str(ev_code))}"
+                        is_down = (ev_value == 1)
                         
-                        if self.waiting_for_key:
+                        if is_down and self.waiting_for_key:
                             self.last_pressed_key = key_name
                             self.waiting_for_key = False
                             continue
                             
-                        await self._handle_hotkey(key_name)
+                        await self._handle_hotkey(key_name, is_down)
         except Exception:
             pass
         finally:
@@ -433,9 +456,19 @@ class Plugin:
                 except:
                     pass
 
-    async def _handle_hotkey(self, key_name: str):
+    async def _handle_hotkey(self, key_name: str, is_down: bool):
+        proton_key = evdev_to_proton(key_name)
+        if is_down:
+            self.pressed_proton_keys.add(proton_key)
+        else:
+            self.pressed_proton_keys.discard(proton_key)
+            
         for app_id, data in self.settings.items():
-            if data.get("enabled"):
+            if not data.get("enabled"):
+                continue
+                
+            # Проверка пресетов (срабатывают только при нажатии)
+            if is_down:
                 presets = data.get("presets", [])
                 for p in presets:
                     if isinstance(p, dict) and p.get("key") == key_name:
@@ -443,6 +476,40 @@ class Plugin:
                         if speed:
                             decky_plugin.logger.info(f"Hotkey {key_name} triggered for {app_id}, applying speed {speed}")
                             await self._apply_speed_internal(app_id, float(speed), data)
+                            
+            # Проверка глобальной активации (только для Linux/Native режима)
+            mode = data.get("mode", "native")
+            if mode == "safe": mode = "native"
+            
+            if mode == "native":
+                req_keys_str = data.get("proton_keys", "")
+                if not req_keys_str: continue
+                req_keys = set(k.strip().lower() for k in req_keys_str.split(",") if k.strip())
+                if not req_keys: continue
+                
+                all_pressed = req_keys.issubset(self.pressed_proton_keys)
+                was_active = self.linux_active.get(app_id, False)
+                speed = data.get("speed_factor", 1.0)
+                is_toggled = data.get("proton_toggle", 1) == 0 # 0 = Зажимать (Hold), 1 = Тумблер (Toggle)
+                
+                if is_toggled:
+                    # Режим Удержания
+                    if all_pressed != was_active:
+                        self.linux_active[app_id] = all_pressed
+                        self._write_tmp_speed(app_id, speed if all_pressed else 1.0)
+                else:
+                    # Режим Тумблера (срабатывает только при ПОЛНОМ нажатии комбинации)
+                    if all_pressed and is_down and proton_key in req_keys:
+                        new_state = not was_active
+                        self.linux_active[app_id] = new_state
+                        self._write_tmp_speed(app_id, speed if new_state else 1.0)
+
+    def _write_tmp_speed(self, app_id: str, speed: float):
+        try:
+            with open(f"/tmp/decky_speedhack_{app_id}", "w") as f:
+                f.write(str(speed))
+        except Exception:
+            pass
 
     async def _apply_speed_internal(self, app_id: str, speed: float, game_data: dict):
         game_data["speed_factor"] = speed
@@ -453,11 +520,10 @@ class Plugin:
         if mode == "safe":
             mode = "native"
         
-        try:
-            with open(f"/tmp/decky_speedhack_{app_id}", "w") as f:
-                f.write(str(speed))
-        except Exception:
-            pass
+        if mode == "native":
+            # Пишем только если режим сейчас активирован
+            if self.linux_active.get(app_id, False):
+                self._write_tmp_speed(app_id, speed)
             
         if mode == "proton":
-            await self.send_proton_signal(app_id, speed)
+            await self.send_proton_signal(app_id, speed, game_data.get("proton_toggle", 1), game_data.get("proton_keys", "page_down"))

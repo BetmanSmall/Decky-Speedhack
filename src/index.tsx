@@ -395,23 +395,21 @@ function Content() {
                   <ButtonItem
                     layout="below"
                     bottomSeparator="none"
-                    disabled={enabled}
-                    onClick={() => updateSettings(enabled, speed, "native")}
+                    onClick={() => updateSettings(true, speed, "native", presets, false)}
                     // @ts-ignore
-                    focusable={!enabled}
+                    focusable={true}
                     style={{
                       flex: 1,
                       minWidth: '0',
-                      padding: '0 16px',
-                      height: '42px',
+                      padding: '0 8px',
+                      height: '38px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: mode === "native" ? '#1a9fff' : '#32363e',
+                      background: enabled && mode === "native" ? '#1a9fff' : '#32363e',
                       color: '#fff',
-                      fontSize: '14px',
+                      fontSize: '13px',
                       borderRadius: '4px',
-                      opacity: enabled && mode !== "native" ? 0.4 : 1
                     }}
                   >
                     {t("modeNative")}
@@ -419,30 +417,67 @@ function Content() {
                   <ButtonItem
                     layout="below"
                     bottomSeparator="none"
-                    disabled={enabled}
-                    onClick={() => updateSettings(enabled, speed, "proton")}
+                    onClick={() => {
+                        // @ts-ignore
+                        const details = window.appDetailsStore?.GetAppDetails(parseInt(currentApp));
+                        const compatTool = (details?.strCompatToolName || details?.strCompatToolDisplayName || "").toLowerCase();
+                        if (!compatTool.includes("proton-speedhack")) {
+                            showModal(
+                                <ConfirmModal
+                                    strTitle={t("modeProton")}
+                                    strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{t("protonCompatWarn")}</div>}
+                                    bDestructiveWarning={false}
+                                    onOK={() => {}}
+                                    strOKButtonText="OK"
+                                />
+                            );
+                            return;
+                        }
+                        updateSettings(true, speed, "proton", presets, false);
+                    }}
                     // @ts-ignore
-                    focusable={!enabled}
+                    focusable={true}
                     style={{
                       flex: 1,
                       minWidth: '0',
-                      padding: '0 16px',
-                      height: '42px',
+                      padding: '0 8px',
+                      height: '38px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      background: mode === "proton" ? '#1a9fff' : '#32363e',
+                      background: enabled && mode === "proton" ? '#1a9fff' : '#32363e',
                       color: '#fff',
-                      fontSize: '14px',
+                      fontSize: '13px',
                       borderRadius: '4px',
-                      opacity: enabled && mode !== "proton" ? 0.4 : 1
                     }}
                   >
                     {t("modeProton")}
                   </ButtonItem>
+                  <ButtonItem
+                    layout="below"
+                    bottomSeparator="none"
+                    onClick={() => updateSettings(false, speed, mode, presets, false)}
+                    // @ts-ignore
+                    focusable={true}
+                    style={{
+                      flex: 1,
+                      minWidth: '0',
+                      padding: '0 8px',
+                      height: '38px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      background: !enabled ? '#ff4d4d' : '#32363e',
+                      color: '#fff',
+                      fontSize: '13px',
+                      borderRadius: '4px',
+                    }}
+                  >
+                    {t("offMode")}
+                  </ButtonItem>
                 </Focusable>
                 <div style={{ fontSize: '12px', color: '#a0a0a0', lineHeight: '1.4', textAlign: 'center' }}>
-                  {mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc")}
+                  {(!enabled) ? t("enableDesc") : (mode === "native" ? t("modeNativeDesc") : t("modeProtonDesc"))}
                 </div>
               </div>
             </PanelSectionRow>
@@ -452,14 +487,7 @@ function Content() {
                 <span style={{ color: '#fff', fontWeight: 'bold' }}>{window.appDetailsStore?.GetAppDetails(parseInt(appId))?.strDisplayName || appId}</span>
               </div>
             </PanelSectionRow>
-            <PanelSectionRow>
-              <ToggleField
-                label={t("enableLabel")}
-                checked={enabled}
-                onChange={(val: boolean) => updateSettings(val, speed, mode)}
-              />
-            </PanelSectionRow>
-            {mode === "proton" && (
+            {enabled && (
               <>
                 <PanelSectionRow>
                   <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
