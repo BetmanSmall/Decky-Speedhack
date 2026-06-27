@@ -391,8 +391,8 @@ function Content() {
                     ?
                   </Focusable>
                 </Focusable>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <Focusable style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
+                  <Focusable style={{ display: 'flex', gap: '6px', width: '100%' }} flow-children="horizontal">
                     <ButtonItem
                       layout="below"
                       bottomSeparator="none"
@@ -400,7 +400,7 @@ function Content() {
                       // @ts-ignore
                       focusable={true}
                       style={{
-                        flex: 1, minWidth: '0', padding: '0 8px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        flex: 1, width: '50%', minWidth: '0', padding: '0 8px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         background: enabled && mode === "native" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
                       }}
                     >
@@ -429,14 +429,14 @@ function Content() {
                       // @ts-ignore
                       focusable={true}
                       style={{
-                        flex: 1, minWidth: '0', padding: '0 8px', height: '38px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        flex: 1, width: '50%', minWidth: '0', padding: '0 8px', height: '42px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         background: enabled && mode === "proton" ? '#1a9fff' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
                       }}
                     >
                       {t("modeProton")}
                     </ButtonItem>
                   </Focusable>
-                  <Focusable style={{ display: 'flex' }} flow-children="horizontal">
+                  <Focusable style={{ display: 'flex', width: '100%' }} flow-children="horizontal">
                     <ButtonItem
                       layout="below"
                       bottomSeparator="none"
@@ -444,7 +444,7 @@ function Content() {
                       // @ts-ignore
                       focusable={true}
                       style={{
-                        flex: 1, minWidth: '0', padding: '0 8px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        flex: 1, width: '100%', minWidth: '0', padding: '0 8px', height: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center',
                         background: !enabled ? '#ff4d4d' : '#32363e', color: '#fff', fontSize: '13px', borderRadius: '4px'
                       }}
                     >
