@@ -23,19 +23,17 @@ You can install the plugin directly from the Decky Plugin Store.
 
 ## How to Use
 
-The plugin automatically detects the game's compatibility layer and chooses one of two injection methods:
+The workflow is almost identical for both Linux and Windows games.
 
-### 1. Native Linux Games & Emulators (LD_PRELOAD)
-Works out of the box.
-- Open the Decky overlay in-game and go to Speedhack.
-- Toggle "Enable Speedhack".
-- **Important:** You must restart the game the very first time you enable this to apply the necessary launch options.
+### General Steps for All Games:
+1. Select the game in your Steam Library (**do not launch it yet**).
+2. **For Windows (Proton) Games Only:** Go to the game's Properties -> Compatibility in Steam and force the use of the `Proton-SpeedHack` compatibility tool (you must [install it](https://github.com/LtSquigs/Proton-SpeedHack) first).
+3. Open the Decky overlay and go to the Speedhack plugin.
+4. Toggle the enable button in the plugin to initialize and write the necessary launch parameters for the game.
+5. Launch the game.
+6. Once in-game, press **Page Down** (or your assigned hotkey) to toggle the speedhack effect.
 
-### 2. Windows Games (Proton)
-For Proton games, standard LD_PRELOAD does not always work. This plugin integrates with a specialized compatibility layer.
-- **Mandatory Requirement:** You must install [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) on your Steam Deck.
-- After installing, go to your game's Properties -> Compatibility and force the use of `Proton-SpeedHack`.
-- Launch the game. Once inside, the default toggle key for the Proton-SpeedHack layer is **Page Down**. The plugin dynamically saves your exact speed value to the game's launch options, so it will remember your last speed upon restart.
+*(Note: If you initialized the plugin while the game was already running, you will need to restart the game for the launch parameters to apply).*
 
 ### Managers & Presets
 - **Global Presets Manager:** Save and load your favorite speed multipliers across all games.
@@ -87,19 +85,17 @@ If you test the speedhack with other games, please let us know or open an issue 
 
 ## Использование
 
-Плагин автоматически определяет тип запущенной игры и выбирает один из двух методов работы:
+Принцип работы практически одинаков как для нативных игр, так и для игр через Proton.
 
-### 1. Нативные игры и эмуляторы (LD_PRELOAD)
-Работает сразу.
-- Откройте оверлей Decky в игре и перейдите в Speedhack.
-- Включите "Enable Speedhack".
-- **Важно:** При самом первом включении потребуется перезапустить игру, чтобы применились параметры запуска.
+### Общий порядок действий:
+1. Выберите нужную игру в библиотеке Steam (**запускать её пока не нужно**).
+2. **Только для Windows-игр (Proton):** Зайдите в свойства игры в Steam -> Совместимость и выберите `Proton-SpeedHack` (если его нет, [установите](https://github.com/LtSquigs/Proton-SpeedHack) заранее).
+3. Откройте оверлей Decky и перейдите в плагин Speedhack.
+4. Нажмите кнопку включения плагина, чтобы инициализировать и прописать необходимые параметры запуска для этой игры.
+5. Запустите игру.
+6. Внутри игры нажмите **Page Down** (или назначенную вами горячую клавишу), чтобы переключить скорость с обычной (х1) на заданную.
 
-### 2. Игры для Windows (через Proton)
-Для игр через Proton классический метод работает не всегда. Поэтому плагин интегрируется со специальным слоем совместимости.
-- **Обязательное требование:** Установите [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) на ваш Steam Deck.
-- Зайдите в свойства нужной игры в Steam -> Совместимость и выберите `Proton-SpeedHack`.
-- Запустите игру. По умолчанию для активации/деактивации спидхака внутри игры используется клавиша **Page Down**. Плагин динамически сохраняет точное значение скорости в параметры запуска игры, поэтому при следующем запуске скорость восстановится автоматически.
+*(Примечание: Если вы прописали параметры в плагине, когда игра уже была запущена, вам потребуется перезапустить игру, чтобы они применились).*
 
 ### Менеджеры и Пресеты
 - **Менеджер глобальных пресетов:** Сохраняйте и загружайте списки ваших любимых скоростей для использования в любой игре.

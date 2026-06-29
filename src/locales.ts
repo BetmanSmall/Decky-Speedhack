@@ -35,7 +35,7 @@ export const translations = {
     btnClear: "Clear:",
     gameId: "Game (ID:",
     language: "Language",
-    noGameDesc: "Welcome to Decky-Speedhack!\n\nHow to use the plugin:\n1. Open the game's page in your Steam Library.\n2. Enable Speedhack in this menu BEFORE launching the game.\n3. Choose your working mode (Native for Linux games, Proton for Windows games).\n4. Launch the game!\n\n🔥 Proton Mode Features:\nYou can change the speed, toggle mode, and hotkeys on the fly while the game is running. Remember to map your chosen virtual key (e.g., Page Down) to a physical button (like L4/R4) in Steam Input settings to activate the hack in-game!\n\n💡 Tip:\nUse 'Global Presets' to quickly switch game speed.",
+    noGameDesc: "Welcome to Decky-Speedhack!\n\nHow to use the plugin:\n1. Open the game's page in your Steam Library (do not launch it yet).\n2. For Windows (Proton) games, make sure to select the 'Proton-SpeedHack' compatibility layer in the game properties.\n3. Enable Speedhack in this menu to write the necessary launch options.\n4. Launch the game!\n\n🔥 How to activate in-game:\nSet your hotkey below (default: Page Down) and assign it to a physical Deck button (like L4/R4) in Steam Input. Pressing it in-game will instantly toggle the speedhack!\n\n💡 Tip:\nUse 'Global Presets' to quickly switch game speed.",
     openGithub: "Open Guide (GitHub)",
     selectedGame: "Selected Game:",
     customSpeedInput: "Custom Speed:",
@@ -57,8 +57,8 @@ export const translations = {
     protonAdvancedHint: "These settings define how the speedhack responds to your button presses in-game. You can change them on the fly without restarting the game!",
     simultaneously: "SIMULTANEOUSLY ",
     instructionTitle: "How to Use",
-    instructionNative: "Linux / SteamOS Mode:\n1. Before launching, toggle 'Enable Speedhack' here to write launch options.\n2. Start the game.\n3. In-game, use the slider to change speed. You can toggle the hack on/off anytime. If disabled here, the speed will not change.",
-    instructionProton: "Windows (Proton) Mode:\n1. Ensure 'Proton-SpeedHack' compatibility layer is selected in game properties.\n2. Set your hotkey below (e.g. Page Down) and choose Toggle or Hold mode.\n3. In Steam Controller Settings, map a physical Deck button (like R4) to that keyboard key.\n4. Press it in-game to apply the selected speed.",
+    instructionNative: "Linux / SteamOS Mode:\n1. Before launching, toggle 'Enable Speedhack' here to write launch options.\n2. Start the game.\n3. In Steam Controller Settings, map a physical Deck button to your chosen hotkey.\n4. Press the hotkey in-game to apply the selected speed.",
+    instructionProton: "Windows (Proton) Mode:\n1. Ensure 'Proton-SpeedHack' compatibility layer is selected in game properties.\n2. Before launching, toggle 'Enable Speedhack' here to write launch options.\n3. Start the game.\n4. In Steam Controller Settings, map a physical Deck button to your chosen hotkey, then press it in-game to apply the speed.",
   },
   ru: {
     warnGetGames: "Speedhack: Не удалось получить активные игры",
@@ -96,7 +96,7 @@ export const translations = {
     btnClear: "Очистить:",
     gameId: "Игра (ID:",
     language: "Язык",
-    noGameDesc: "Добро пожаловать в Decky-Speedhack!\n\nКак использовать плагин:\n1. Откройте страницу нужной игры в вашей библиотеке Steam.\n2. Включите спидхак в этом меню ПЕРЕД запуском игры.\n3. Выберите режим работы (Native для обычных игр, Proton для Windows-игр).\n4. Запустите игру!\n\n🔥 Особенности Proton-режима:\nВы можете менять скорость, режим удержания и комбинации клавиш прямо во время игры на лету. Не забудьте назначить выбранную виртуальную клавишу (например, Page Down) на любой физический лепесток (L4/R4) в настройках Steam Input, чтобы активировать спидхак в игре!\n\n💡 Совет:\nИспользуйте 'Глобальные пресеты' для быстрого переключения скорости.",
+    noGameDesc: "Добро пожаловать в Decky-Speedhack!\n\nКак использовать плагин:\n1. Откройте страницу нужной игры в библиотеке Steam (запускать пока не нужно).\n2. Для Windows-игр (Proton) обязательно выберите слой совместимости 'Proton-SpeedHack' в свойствах игры.\n3. Включите спидхак в этом меню, чтобы прописать параметры запуска.\n4. Запустите игру!\n\n🔥 Как активировать в игре:\nНазначьте горячую клавишу ниже (по умолчанию Page Down) и привяжите её к физической кнопке (например, L4/R4) в настройках Steam Input. Нажатие этой кнопки в игре мгновенно переключит скорость!\n\n💡 Совет:\nИспользуйте 'Глобальные пресеты' для быстрого переключения скорости.",
     openGithub: "Открыть инструкцию (GitHub)",
     selectedGame: "Выбранная игра:",
     customSpeedInput: "Своя скорость:",
@@ -118,7 +118,7 @@ export const translations = {
     protonAdvancedHint: "Эти параметры определяют, как хак реагирует на нажатия кнопок в игре. Изменять можно на лету, не выходя из игры!",
     simultaneously: "одновременно ",
     instructionTitle: "Как пользоваться",
-    instructionNative: "Режим Linux / SteamOS:\n1. До запуска игры включите 'Включить Speedhack' в этом меню. Это пропишет нужные параметры запуска.\n2. Запустите игру.\n3. В самой игре вы можете менять скорость и включать/выключать хак этим же ползунком и переключателем. Если хак выключен здесь - скорость меняться не будет.",
-    instructionProton: "Режим Windows (Proton):\n1. Убедитесь, что в свойствах игры выбран слой совместимости 'Proton-SpeedHack'.\n2. Назначьте ниже горячую клавишу (например, Page Down) и выберите режим её работы (тумблер или удержание).\n3. В настройках контроллера Steam Deck назначьте любую физическую кнопку (например, R4) на эту клавишу клавиатуры.\n4. Нажатие этой кнопки в игре активирует спидхак с выбранной скоростью.",
+    instructionNative: "Режим Linux / SteamOS:\n1. До запуска игры включите 'Включить Speedhack' в этом меню, чтобы прописать параметры запуска.\n2. Запустите игру.\n3. В настройках контроллера Steam Deck назначьте физическую кнопку на выбранную горячую клавишу.\n4. Нажмите её в игре для переключения скорости.",
+    instructionProton: "Режим Windows (Proton):\n1. Убедитесь, что в свойствах игры выбран слой 'Proton-SpeedHack'.\n2. До запуска игры включите 'Включить Speedhack' в этом меню, чтобы прописать параметры запуска.\n3. Запустите игру.\n4. Назначьте физическую кнопку на горячую клавишу в настройках контроллера Steam Deck и нажимайте её в игре.",
   }
 };
