@@ -43,6 +43,33 @@ function Content() {
   const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
   const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
   const [globalPresetName, setGlobalPresetName] = useState<string>("");
+  const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
+
+  const checkProtonInstalled = async () => {
+    try {
+      const res: any = await call("is_proton_speedhack_installed");
+      setIsProtonInstalled(res?.result !== undefined ? res.result : res);
+    } catch (e) {
+      console.warn("Failed to check proton status", e);
+    }
+  };
+
+  const handleInstallProton = async () => {
+    if (isProtonInstalled) return;
+    toaster.toast({ title: t("installingProton"), body: "...", duration: 3000 });
+    try {
+      const res: any = await call("install_proton_speedhack");
+      const success = res?.result !== undefined ? res.result : res;
+      if (success) {
+        toaster.toast({ title: t("installSuccessTitle"), body: t("installSuccessBody"), duration: 6000 });
+        setIsProtonInstalled(true);
+      } else {
+        toaster.toast({ title: t("installFailed"), body: "", duration: 4000 });
+      }
+    } catch (e) {
+      toaster.toast({ title: t("installFailed"), body: "", duration: 4000 });
+    }
+  };
 
   useEffect(() => {
     const savedLang = localStorage.getItem("decky-speedhack-lang") as "en" | "ru";
@@ -211,6 +238,7 @@ function Content() {
 
     fetchActiveGames();
     loadGlobalPresets();
+    checkProtonInstalled();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -351,6 +379,15 @@ function Content() {
                 {t("openGithub")}
               </ButtonItem>
               <div style={{ marginTop: '16px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
+              <ButtonItem
+                layout="below"
+                onClick={handleInstallProton}
+                disabled={isProtonInstalled}
+                // @ts-ignore
+                style={{ marginTop: '12px' }}
+              >
+                {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+              </ButtonItem>
             </div>
           </PanelSectionRow>
         ) : (
@@ -1111,6 +1148,19 @@ function Content() {
             onChange={(opt: any) => updateLang(opt.data)}
           />
         </PanelSectionRow>
+        {appId !== "0" && (
+          <PanelSectionRow>
+            <ButtonItem
+              layout="below"
+              onClick={handleInstallProton}
+              disabled={isProtonInstalled}
+              // @ts-ignore
+              style={{ marginTop: '8px' }}
+            >
+              {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+            </ButtonItem>
+          </PanelSectionRow>
+        )}
       </PanelSection>
     </>
   );

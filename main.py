@@ -180,6 +180,50 @@ class Plugin:
         decky_plugin.logger.info("No match found")
         return False
 
+    async def is_proton_speedhack_installed(self, *args, **kwargs):
+        path1 = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/Proton-SpeedHack")
+        path2 = os.path.expanduser("~/.steam/root/compatibilitytools.d/Proton-SpeedHack")
+        return os.path.isdir(path1) or os.path.isdir(path2)
+
+    async def install_proton_speedhack(self, *args, **kwargs):
+        try:
+            import urllib.request
+            import tarfile
+            import json
+            import tempfile
+            
+            req = urllib.request.Request("https://api.github.com/repos/LtSquigs/Proton-SpeedHack/releases/latest")
+            req.add_header('User-Agent', 'Decky-Speedhack')
+            with urllib.request.urlopen(req) as response:
+                data = json.loads(response.read().decode('utf-8'))
+                
+            download_url = None
+            for asset in data.get('assets', []):
+                if asset.get('name', '').endswith('.tar.gz'):
+                    download_url = asset['browser_download_url']
+                    break
+                    
+            if not download_url:
+                decky_plugin.logger.error("Proton-SpeedHack release tar.gz not found")
+                return False
+                
+            tmp_dir = tempfile.mkdtemp()
+            tmp_file = os.path.join(tmp_dir, "proton.tar.gz")
+            urllib.request.urlretrieve(download_url, tmp_file)
+            
+            target_dir = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/")
+            os.makedirs(target_dir, exist_ok=True)
+            
+            with tarfile.open(tmp_file, "r:gz") as tar:
+                tar.extractall(path=target_dir)
+                
+            os.remove(tmp_file)
+            os.rmdir(tmp_dir)
+            return True
+        except Exception as e:
+            decky_plugin.logger.error(f"Failed to install Proton-SpeedHack: {e}")
+            return False
+
     async def send_proton_signal(self, app_id: str, speed_factor: float, proton_toggle: int = 1, proton_keys: str = "page_down"):
         """Отправляет SIGUSR1 и SIGUSR2 с payload'ом для Proton-SpeedHack"""
         try:
