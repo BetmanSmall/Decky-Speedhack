@@ -378,7 +378,24 @@ function Content() {
               >
                 {t("openGithub")}
               </ButtonItem>
-              <div style={{ marginTop: '16px', whiteSpace: 'pre-wrap', textAlign: 'left', lineHeight: '1.4' }}>{t("noGameDesc")}</div>
+              {t("noGameDesc").split("\n\n").map((paragraph, idx) => (
+                <Focusable
+                  key={idx}
+                  style={{
+                    marginTop: '10px',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    textAlign: 'left',
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    border: '1px solid rgba(255, 255, 255, 0.05)',
+                    display: 'block'
+                  }}
+                >
+                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', color: '#d0d0d0', fontSize: '13px' }}>
+                    {paragraph}
+                  </div>
+                </Focusable>
+              ))}
               <ButtonItem
                 layout="below"
                 onClick={handleInstallProton}
