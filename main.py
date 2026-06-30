@@ -232,9 +232,14 @@ class Plugin:
             
             req = urllib.request.Request("https://api.github.com/repos/LtSquigs/Proton-SpeedHack/releases/latest")
             req.add_header('User-Agent', 'Decky-Speedhack')
-            with urllib.request.urlopen(req, context=ssl_context) as response:
-                data = json.loads(response.read().decode('utf-8'))
-                
+            
+            def fetch_latest_release():
+                with urllib.request.urlopen(req, context=ssl_context) as response:
+                    return json.loads(response.read().decode('utf-8'))
+            
+            loop = asyncio.get_running_loop()
+            data = await loop.run_in_executor(None, fetch_latest_release)
+            
             tag_name = data.get('tag_name')
             if not tag_name:
                 decky_plugin.logger.error("Proton-SpeedHack latest tag name not found")
@@ -259,41 +264,54 @@ class Plugin:
                 
             tmp_dir = tempfile.mkdtemp()
             tmp_file = os.path.join(tmp_dir, "proton.tar.gz")
-            
-            # Download file using urllib.request.urlopen to pass the unverified SSL context
-            download_req = urllib.request.Request(download_url)
-            download_req.add_header('User-Agent', 'Decky-Speedhack')
-            with urllib.request.urlopen(download_req, context=ssl_context) as response:
-                with open(tmp_file, "wb") as out_file:
-                    out_file.write(response.read())
-            
             target_dir = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/")
-            os.makedirs(target_dir, exist_ok=True)
             
-            # Clean up old proton-speedhack versions to avoid cluttering steam UI
-            dirs = [
-                os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
-                os.path.expanduser("~/.steam/root/compatibilitytools.d")
-            ]
-            for d in dirs:
-                if os.path.isdir(d):
-                    for item in os.listdir(d):
-                        if os.path.isdir(os.path.join(d, item)):
-                            if item.lower().startswith("proton-speedhack") and item.lower() != tag_name.lower():
-                                try:
-                                    shutil.rmtree(os.path.join(d, item))
-                                    decky_plugin.logger.info(f"Removed old Proton-SpeedHack directory: {item}")
-                                except Exception as e:
-                                    decky_plugin.logger.error(f"Failed to remove old version {item}: {e}")
-            
-            with tarfile.open(tmp_file, "r:gz") as tar:
-                tar.extractall(path=target_dir)
+            def do_download_and_install():
+                # Download with chunking to avoid huge memory spike or blocks
+                download_req = urllib.request.Request(download_url)
+                download_req.add_header('User-Agent', 'Decky-Speedhack')
+                with urllib.request.urlopen(download_req, context=ssl_context) as response:
+                    with open(tmp_file, "wb") as out_file:
+                        while True:
+                            chunk = response.read(1024 * 1024) # 1 MB chunks
+                            if not chunk:
+                                break
+                            out_file.write(chunk)
                 
-            os.remove(tmp_file)
-            os.rmdir(tmp_dir)
+                # Clean up old proton-speedhack versions only after a successful download!
+                dirs = [
+                    os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
+                    os.path.expanduser("~/.steam/root/compatibilitytools.d")
+                ]
+                for d in dirs:
+                    if os.path.isdir(d):
+                        for item in os.listdir(d):
+                            if os.path.isdir(os.path.join(d, item)):
+                                if item.lower().startswith("proton-speedhack") and item.lower() != tag_name.lower():
+                                    try:
+                                        shutil.rmtree(os.path.join(d, item))
+                                        decky_plugin.logger.info(f"Removed old Proton-SpeedHack directory: {item}")
+                                    except Exception as e:
+                                        decky_plugin.logger.error(f"Failed to remove old version {item}: {e}")
+                
+                os.makedirs(target_dir, exist_ok=True)
+                with tarfile.open(tmp_file, "r:gz") as tar:
+                    tar.extractall(path=target_dir)
+                    
+                os.remove(tmp_file)
+                os.rmdir(tmp_dir)
+            
+            await loop.run_in_executor(None, do_download_and_install)
             return True
         except Exception as e:
             decky_plugin.logger.error(f"Failed to install Proton-SpeedHack: {e}")
+            try:
+                if 'tmp_file' in locals() and os.path.exists(tmp_file):
+                    os.remove(tmp_file)
+                if 'tmp_dir' in locals() and os.path.exists(tmp_dir):
+                    shutil.rmtree(tmp_dir)
+            except Exception:
+                pass
             return False
 
     async def send_proton_signal(self, app_id: str, speed_factor: float, proton_toggle: int = 1, proton_keys: str = "page_down"):
