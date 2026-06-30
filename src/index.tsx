@@ -366,6 +366,39 @@ function Content() {
     return 100.0 + (v - 36) * 50.0;
   };
 
+  const showInstructionModal = () => {
+    showModal(
+      <ConfirmModal
+        strTitle={t("instructionTitle")}
+        strDescription={
+          mode === "native" ? (
+            <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede' }}>
+              {t("instructionNative")}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede' }}>
+                {t("instructionProton")}
+              </div>
+              <ButtonItem
+                layout="below"
+                onClick={handleInstallProton}
+                disabled={isProtonInstalled}
+                // @ts-ignore
+                style={{ marginTop: '8px' }}
+              >
+                {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+              </ButtonItem>
+            </div>
+          )
+        }
+        bDestructiveWarning={false}
+        onOK={() => {}}
+        strOKButtonText="OK"
+      />
+    );
+  };
+
   return (
     <>
       <PanelSection title={t("titleSettings")}>
@@ -420,28 +453,8 @@ function Content() {
                     focusable={true}
                     onFocus={() => setFocusedBtn('instruction-btn')}
                     onBlur={() => setFocusedBtn(null)}
-                    onActivate={() => {
-                      showModal(
-                        <ConfirmModal
-                          strTitle={t("instructionTitle")}
-                          strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{mode === "native" ? t("instructionNative") : t("instructionProton")}</div>}
-                          bDestructiveWarning={false}
-                          onOK={() => {}}
-                          strOKButtonText="OK"
-                        />
-                      );
-                    }}
-                    onClick={() => {
-                      showModal(
-                        <ConfirmModal
-                          strTitle={t("instructionTitle")}
-                          strDescription={<div style={{whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede'}}>{mode === "native" ? t("instructionNative") : t("instructionProton")}</div>}
-                          bDestructiveWarning={false}
-                          onOK={() => {}}
-                          strOKButtonText="OK"
-                        />
-                      );
-                    }}
+                    onActivate={showInstructionModal}
+                    onClick={showInstructionModal}
                     style={{
                       width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', fontWeight: 'bold',
                       background: focusedBtn === 'instruction-btn' ? '#ffffff' : '#32353a',
@@ -1165,19 +1178,6 @@ function Content() {
             onChange={(opt: any) => updateLang(opt.data)}
           />
         </PanelSectionRow>
-        {appId !== "0" && (
-          <PanelSectionRow>
-            <ButtonItem
-              layout="below"
-              onClick={handleInstallProton}
-              disabled={isProtonInstalled}
-              // @ts-ignore
-              style={{ marginTop: '8px' }}
-            >
-              {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
-            </ButtonItem>
-          </PanelSectionRow>
-        )}
       </PanelSection>
     </>
   );
