@@ -294,7 +294,7 @@ class Plugin:
                 
             tmp_dir = tempfile.mkdtemp()
             tmp_file = os.path.join(tmp_dir, "proton.tar.gz")
-            target_dir = os.path.join(get_home_dir(), ".local/share/Steam/compatibilitytools.d/")
+            target_dir = os.path.join(get_home_dir(), ".steam/root/compatibilitytools.d/")
             
             self.install_status = "downloading"
             
