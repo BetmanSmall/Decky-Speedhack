@@ -44,6 +44,7 @@ function Content() {
   const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
   const [globalPresetName, setGlobalPresetName] = useState<string>("");
   const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
+  const [recommendedMode, setRecommendedMode] = useState<"native" | "proton">("native");
 
   const checkProtonInstalled = async () => {
     try {
@@ -216,16 +217,24 @@ function Content() {
           setSpeedStr(data.speed_factor?.toString() || "1.0");
 
           let initialMode = data.mode || "native";
-          if (!data.has_saved_mode) {
-            try {
-              // @ts-ignore
-              const details = window.appDetailsStore?.GetAppDetails(parseInt(currentApp));
-              const compatTool = (details?.strCompatToolName || details?.strCompatToolDisplayName || "").toLowerCase();
+          try {
+            // @ts-ignore
+            const details = window.appDetailsStore?.GetAppDetails(parseInt(currentApp));
+            const compatTool = (details?.strCompatToolName || details?.strCompatToolDisplayName || "").toLowerCase();
+            
+            // If compatibility tool name contains 'proton', we recommend Proton mode
+            if (compatTool.includes("proton")) {
+              setRecommendedMode("proton");
+            } else {
+              setRecommendedMode("native");
+            }
+
+            if (!data.has_saved_mode) {
               if (compatTool.includes("proton-speedhack-")) {
                 initialMode = "proton";
               }
-            } catch (e) { }
-          }
+            }
+          } catch (e) { }
           setMode(initialMode);
           setPresets(data.presets || []);
           setProtonToggle(data.proton_toggle !== undefined ? data.proton_toggle : 1);
@@ -371,7 +380,31 @@ function Content() {
       <ConfirmModal
         strTitle={t("instructionTitle")}
         strDescription={
-          mode === "native" ? (
+          !enabled ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div style={{ padding: '10px', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                <h4 style={{ margin: '0 0 8px 0', color: '#1a9fff', fontSize: '14px', fontWeight: 'bold' }}>{t("modeNative")}</h4>
+                <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '13px', color: '#dedede' }}>
+                  {t("instructionNative")}
+                </div>
+              </div>
+              <div style={{ padding: '10px', borderRadius: '6px', background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <h4 style={{ margin: '0 0 8px 0', color: '#1a9fff', fontSize: '14px', fontWeight: 'bold' }}>{t("modeProton")}</h4>
+                <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '13px', color: '#dedede' }}>
+                  {t("instructionProton")}
+                </div>
+                <ButtonItem
+                  layout="below"
+                  onClick={handleInstallProton}
+                  disabled={isProtonInstalled}
+                  // @ts-ignore
+                  style={{ marginTop: '8px' }}
+                >
+                  {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+                </ButtonItem>
+              </div>
+            </div>
+          ) : mode === "native" ? (
             <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', fontSize: '14px', color: '#dedede' }}>
               {t("instructionNative")}
             </div>
@@ -479,10 +512,24 @@ function Content() {
                         background: focusedBtn === "mode-native" ? '#ffffff' : (enabled && mode === "native" ? '#1a9fff' : '#32363e'), 
                         color: focusedBtn === "mode-native" ? '#000000' : '#fff', 
                         fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                        border: recommendedMode === "native" && (!enabled || mode !== "native")
+                          ? '1px solid rgba(26, 159, 255, 0.7)' 
+                          : '1px solid transparent',
+                        boxShadow: recommendedMode === "native" && (!enabled || mode !== "native")
+                          ? '0 0 6px rgba(26, 159, 255, 0.3)' 
+                          : '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
-                      {t("modeNative")}
+                      {recommendedMode === "native" ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <div>{t("modeNative")}</div>
+                          <div style={{ fontSize: '9px', color: enabled && mode === "native" ? '#ffffff' : '#1a9fff', marginTop: '1px', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                            {t("recommended")}
+                          </div>
+                        </div>
+                      ) : (
+                        t("modeNative")
+                      )}
                     </Focusable>
                     <Focusable
                       // @ts-ignore
@@ -528,10 +575,24 @@ function Content() {
                         background: focusedBtn === "mode-proton" ? '#ffffff' : (enabled && mode === "proton" ? '#1a9fff' : '#32363e'), 
                         color: focusedBtn === "mode-proton" ? '#000000' : '#fff', 
                         fontSize: '13px', borderRadius: '4px', cursor: 'pointer',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                        border: recommendedMode === "proton" && (!enabled || mode !== "proton")
+                          ? '1px solid rgba(26, 159, 255, 0.7)' 
+                          : '1px solid transparent',
+                        boxShadow: recommendedMode === "proton" && (!enabled || mode !== "proton")
+                          ? '0 0 6px rgba(26, 159, 255, 0.3)' 
+                          : '0 2px 4px rgba(0,0,0,0.2)'
                       }}
                     >
-                      {t("modeProton")}
+                      {recommendedMode === "proton" ? (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                          <div>{t("modeProton")}</div>
+                          <div style={{ fontSize: '9px', color: enabled && mode === "proton" ? '#ffffff' : '#1a9fff', marginTop: '1px', fontWeight: 'bold', textTransform: 'uppercase' }}>
+                            {t("recommended")}
+                          </div>
+                        </div>
+                      ) : (
+                        t("modeProton")
+                      )}
                     </Focusable>
                   </Focusable>
                   <Focusable

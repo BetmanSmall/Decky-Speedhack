@@ -65,6 +65,7 @@ export const translations = {
     instructionTitle: "How to Use",
     instructionNative: "Linux / SteamOS Mode:\n1. Before launching, toggle 'Enable Speedhack' here to write launch options.\n2. Start the game.\n3. In Steam Controller Settings, map a physical Deck button to your chosen hotkey.\n4. Press the hotkey in-game to apply the selected speed.",
     instructionProton: "Windows (Proton) Mode:\n1. Ensure 'Proton-SpeedHack' compatibility layer is selected in game properties (you can install it in the main menu).\n2. Before launching, toggle 'Enable Speedhack' here to write launch options.\n3. Start the game.\n4. In Steam Controller Settings, map a physical Deck button to your chosen hotkey, then press it in-game to apply the speed.",
+    recommended: "Recommended",
   },
   ru: {
     warnGetGames: "Speedhack: Не удалось получить активные игры",
@@ -132,5 +133,6 @@ export const translations = {
     instructionTitle: "Как пользоваться",
     instructionNative: "Режим Linux / SteamOS:\n1. До запуска игры включите 'Включить Speedhack' в этом меню, чтобы прописать параметры запуска.\n2. Запустите игру.\n3. В настройках контроллера Steam Deck назначьте физическую кнопку на выбранную горячую клавишу.\n4. Нажмите её в игре для переключения скорости.",
     instructionProton: "Режим Windows (Proton):\n1. Убедитесь, что в свойствах игры выбран слой 'Proton-SpeedHack' (установить можно в главном меню).\n2. До запуска игры включите 'Включить Speedhack' в этом меню, чтобы прописать параметры запуска.\n3. Запустите игру.\n4. Назначьте физическую кнопку на горячую клавишу в настройках контроллера Steam Deck и нажимайте её в игре.",
+    recommended: "Рекомендуется",
   }
 };
