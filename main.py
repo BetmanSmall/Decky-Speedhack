@@ -42,6 +42,9 @@ PROTON_VK_MAPPING = {
     'multiply': 0x6A, 'add': 0x6B, 'separator': 0x6C, 'subtract': 0x6D, 'decimal': 0x6E, 'divide': 0x6F, 'numlock': 0x90
 }
 
+def get_home_dir():
+    return "/home/deck" if os.path.exists("/home/deck") else os.path.expanduser("~")
+
 def get_keyboard_devices():
     devices = []
     if not os.path.exists('/dev/input'):
@@ -84,6 +87,8 @@ class Plugin:
         self.pressed_proton_keys = set()
         self.linux_active = {}
         self.latest_version_tag = None
+        self.install_progress = 0
+        self.install_status = "idle"
 
     def load_settings(self):
         """Загрузка конфигурации для каждой игры"""
@@ -183,42 +188,63 @@ class Plugin:
 
     async def is_specific_proton_speedhack_installed(self, version_tag: str):
         dirs = [
-            os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
-            os.path.expanduser("~/.steam/root/compatibilitytools.d")
+            os.path.join(get_home_dir(), ".local/share/Steam/compatibilitytools.d"),
+            os.path.join(get_home_dir(), ".steam/root/compatibilitytools.d")
         ]
         version_lower = version_tag.lower()
+        decky_plugin.logger.info(f"is_specific_proton_speedhack_installed: checking for {version_tag} in {dirs}")
         for d in dirs:
             if os.path.isdir(d):
                 try:
-                    for item in os.listdir(d):
+                    items = os.listdir(d)
+                    decky_plugin.logger.info(f"Directory {d} contains: {items}")
+                    for item in items:
                         if os.path.isdir(os.path.join(d, item)):
                             if item.lower() == version_lower:
+                                decky_plugin.logger.info(f"Found match: {item}")
                                 return True
                 except Exception as e:
                     decky_plugin.logger.error(f"Error scanning compatibility directory {d}: {e}")
+        decky_plugin.logger.info(f"No specific match found for {version_tag}")
         return False
 
     async def is_proton_speedhack_installed(self, *args, **kwargs):
+        decky_plugin.logger.info(f"is_proton_speedhack_installed called. self.latest_version_tag is {self.latest_version_tag}")
         if self.latest_version_tag:
-            return await self.is_specific_proton_speedhack_installed(self.latest_version_tag)
+            res = await self.is_specific_proton_speedhack_installed(self.latest_version_tag)
+            decky_plugin.logger.info(f"is_proton_speedhack_installed (specific) returning {res}")
+            return res
 
         dirs = [
-            os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
-            os.path.expanduser("~/.steam/root/compatibilitytools.d")
+            os.path.join(get_home_dir(), ".local/share/Steam/compatibilitytools.d"),
+            os.path.join(get_home_dir(), ".steam/root/compatibilitytools.d")
         ]
         for d in dirs:
             if os.path.isdir(d):
                 try:
-                    for item in os.listdir(d):
+                    items = os.listdir(d)
+                    decky_plugin.logger.info(f"Directory {d} contains (fallback): {items}")
+                    for item in items:
                         if os.path.isdir(os.path.join(d, item)):
                             if item.lower().startswith("proton-speedhack"):
+                                decky_plugin.logger.info(f"Found fallback match: {item}")
                                 return True
                 except Exception as e:
                     decky_plugin.logger.error(f"Error scanning compatibility directory {d}: {e}")
+        decky_plugin.logger.info("is_proton_speedhack_installed (fallback) returning False")
         return False
+
+    async def get_install_status(self, *args, **kwargs):
+        return {
+            "status": self.install_status,
+            "progress": self.install_progress
+        }
 
     async def install_proton_speedhack(self, *args, **kwargs):
         try:
+            self.install_status = "fetching"
+            self.install_progress = 0
+
             import urllib.request
             import tarfile
             import json
@@ -243,6 +269,7 @@ class Plugin:
             tag_name = data.get('tag_name')
             if not tag_name:
                 decky_plugin.logger.error("Proton-SpeedHack latest tag name not found")
+                self.install_status = "failed"
                 return False
                 
             self.latest_version_tag = tag_name
@@ -250,6 +277,8 @@ class Plugin:
             # Check if this specific version is already installed
             if await self.is_specific_proton_speedhack_installed(tag_name):
                 decky_plugin.logger.info(f"Proton-SpeedHack version {tag_name} is already installed, skipping installation.")
+                self.install_status = "success"
+                self.install_progress = 100
                 return True
                 
             download_url = None
@@ -260,50 +289,68 @@ class Plugin:
                     
             if not download_url:
                 decky_plugin.logger.error("Proton-SpeedHack release tar.gz not found")
+                self.install_status = "failed"
                 return False
                 
             tmp_dir = tempfile.mkdtemp()
             tmp_file = os.path.join(tmp_dir, "proton.tar.gz")
-            target_dir = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/")
+            target_dir = os.path.join(get_home_dir(), ".local/share/Steam/compatibilitytools.d/")
+            
+            self.install_status = "downloading"
             
             def do_download_and_install():
-                # Download with chunking to avoid huge memory spike or blocks
-                download_req = urllib.request.Request(download_url)
-                download_req.add_header('User-Agent', 'Decky-Speedhack')
-                with urllib.request.urlopen(download_req, context=ssl_context) as response:
-                    with open(tmp_file, "wb") as out_file:
-                        while True:
-                            chunk = response.read(1024 * 1024) # 1 MB chunks
-                            if not chunk:
-                                break
-                            out_file.write(chunk)
-                
-                # Clean up old proton-speedhack versions only after a successful download!
-                dirs = [
-                    os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
-                    os.path.expanduser("~/.steam/root/compatibilitytools.d")
-                ]
-                for d in dirs:
-                    if os.path.isdir(d):
-                        for item in os.listdir(d):
-                            if os.path.isdir(os.path.join(d, item)):
-                                if item.lower().startswith("proton-speedhack") and item.lower() != tag_name.lower():
-                                    try:
-                                        shutil.rmtree(os.path.join(d, item))
-                                        decky_plugin.logger.info(f"Removed old Proton-SpeedHack directory: {item}")
-                                    except Exception as e:
-                                        decky_plugin.logger.error(f"Failed to remove old version {item}: {e}")
-                
-                os.makedirs(target_dir, exist_ok=True)
-                with tarfile.open(tmp_file, "r:gz") as tar:
-                    tar.extractall(path=target_dir)
+                try:
+                    # Download with chunking to avoid huge memory spike or blocks
+                    download_req = urllib.request.Request(download_url)
+                    download_req.add_header('User-Agent', 'Decky-Speedhack')
+                    with urllib.request.urlopen(download_req, context=ssl_context) as response:
+                        total_size = int(response.headers.get('Content-Length', 0))
+                        downloaded_size = 0
+                        with open(tmp_file, "wb") as out_file:
+                            while True:
+                                chunk = response.read(1024 * 1024) # 1 MB chunks
+                                if not chunk:
+                                    break
+                                out_file.write(chunk)
+                                downloaded_size += len(chunk)
+                                if total_size > 0:
+                                    self.install_progress = int((downloaded_size / total_size) * 100)
                     
-                os.remove(tmp_file)
-                os.rmdir(tmp_dir)
+                    self.install_status = "extracting"
+                    
+                    # Clean up old proton-speedhack versions only after a successful download!
+                    dirs = [
+                        os.path.join(get_home_dir(), ".local/share/Steam/compatibilitytools.d"),
+                        os.path.join(get_home_dir(), ".steam/root/compatibilitytools.d")
+                    ]
+                    for d in dirs:
+                        if os.path.isdir(d):
+                            for item in os.listdir(d):
+                                if os.path.isdir(os.path.join(d, item)):
+                                    if item.lower().startswith("proton-speedhack") and item.lower() != tag_name.lower():
+                                        try:
+                                            shutil.rmtree(os.path.join(d, item))
+                                            decky_plugin.logger.info(f"Removed old Proton-SpeedHack directory: {item}")
+                                        except Exception as e:
+                                            decky_plugin.logger.error(f"Failed to remove old version {item}: {e}")
+                    
+                    os.makedirs(target_dir, exist_ok=True)
+                    with tarfile.open(tmp_file, "r:gz") as tar:
+                        tar.extractall(path=target_dir)
+                        
+                    os.remove(tmp_file)
+                    os.rmdir(tmp_dir)
+                    self.install_status = "success"
+                except Exception as e:
+                    self.install_status = "failed"
+                    self.install_progress = 0
+                    raise e
             
             await loop.run_in_executor(None, do_download_and_install)
             return True
         except Exception as e:
+            self.install_status = "failed"
+            self.install_progress = 0
             decky_plugin.logger.error(f"Failed to install Proton-SpeedHack: {e}")
             try:
                 if 'tmp_file' in locals() and os.path.exists(tmp_file):

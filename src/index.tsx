@@ -14,7 +14,7 @@ import {
   showModal,
   ConfirmModal
 } from "@decky/ui";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FaTachometerAlt } from "react-icons/fa";
 import { call, toaster } from "@decky/api";
 import { translations } from "./locales";
@@ -45,6 +45,25 @@ function Content() {
   const [globalPresetName, setGlobalPresetName] = useState<string>("");
   const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
   const [recommendedMode, setRecommendedMode] = useState<"native" | "proton">("native");
+  
+  const [isInstalling, setIsInstalling] = useState<boolean>(false);
+  const [installProgress, setInstallProgress] = useState<number>(0);
+  const [installStatus, setInstallStatus] = useState<string>("idle");
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const getStatusText = (status: string, progress: number) => {
+    const isRu = lang === "ru";
+    if (status === "fetching") {
+      return isRu ? "Получение релиза..." : "Fetching release...";
+    }
+    if (status === "downloading") {
+      return isRu ? `Загрузка: ${progress}%` : `Downloading: ${progress}%`;
+    }
+    if (status === "extracting") {
+      return isRu ? "Распаковка..." : "Extracting...";
+    }
+    return isRu ? "Установка..." : "Installing...";
+  };
 
   const checkProtonInstalled = async () => {
     try {
@@ -56,18 +75,43 @@ function Content() {
   };
 
   const handleInstallProton = async () => {
-    if (isProtonInstalled) return;
+    if (isProtonInstalled || isInstalling) return;
+    setIsInstalling(true);
+    setInstallProgress(0);
+    setInstallStatus("fetching");
     toaster.toast({ title: t("installingProton"), body: "...", duration: 3000 });
+    
     try {
-      const res: any = await call("install_proton_speedhack");
-      const success = res?.result !== undefined ? res.result : res;
-      if (success) {
-        toaster.toast({ title: t("installSuccessTitle"), body: t("installSuccessBody"), duration: 6000 });
-        setIsProtonInstalled(true);
-      } else {
-        toaster.toast({ title: t("installFailed"), body: "", duration: 4000 });
-      }
+      call("install_proton_speedhack");
+      
+      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+      
+      pollIntervalRef.current = setInterval(async () => {
+        try {
+          const res: any = await call("get_install_status");
+          const data = res?.result !== undefined ? res.result : res;
+          if (data) {
+            setInstallStatus(data.status || "idle");
+            setInstallProgress(data.progress || 0);
+            
+            if (data.status === "success") {
+              if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+              setIsInstalling(false);
+              toaster.toast({ title: t("installSuccessTitle"), body: t("installSuccessBody"), duration: 6000 });
+              checkProtonInstalled();
+            } else if (data.status === "failed") {
+              if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+              setIsInstalling(false);
+              toaster.toast({ title: t("installFailed"), body: "", duration: 4000 });
+              checkProtonInstalled();
+            }
+          }
+        } catch (err) {
+          console.warn("Error polling install status", err);
+        }
+      }, 500);
     } catch (e) {
+      setIsInstalling(false);
       toaster.toast({ title: t("installFailed"), body: "", duration: 4000 });
     }
   };
@@ -248,6 +292,50 @@ function Content() {
     fetchActiveGames();
     loadGlobalPresets();
     checkProtonInstalled();
+
+    const resumeStatusCheck = async () => {
+      try {
+        const res: any = await call("get_install_status");
+        const data = res?.result !== undefined ? res.result : res;
+        if (data && (data.status === "downloading" || data.status === "extracting" || data.status === "fetching")) {
+          setIsInstalling(true);
+          setInstallStatus(data.status);
+          setInstallProgress(data.progress);
+          
+          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = setInterval(async () => {
+            try {
+              const pollRes: any = await call("get_install_status");
+              const pollData = pollRes?.result !== undefined ? pollRes.result : pollRes;
+              if (pollData) {
+                setInstallStatus(pollData.status || "idle");
+                setInstallProgress(pollData.progress || 0);
+                
+                if (pollData.status === "success") {
+                  if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+                  setIsInstalling(false);
+                  checkProtonInstalled();
+                } else if (pollData.status === "failed" || pollData.status === "idle") {
+                  if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+                  setIsInstalling(false);
+                  checkProtonInstalled();
+                }
+              }
+            } catch (err) {
+              if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
+              setIsInstalling(false);
+            }
+          }, 500);
+        }
+      } catch (e) {}
+    };
+    resumeStatusCheck();
+
+    return () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -396,12 +484,19 @@ function Content() {
                 <ButtonItem
                   layout="below"
                   onClick={handleInstallProton}
-                  disabled={isProtonInstalled}
+                  disabled={isProtonInstalled || isInstalling}
                   // @ts-ignore
                   style={{ marginTop: '8px' }}
                 >
-                  {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+                  {isProtonInstalled ? t("btnProtonInstalled") : (isInstalling ? getStatusText(installStatus, installProgress) : t("btnInstallProton"))}
                 </ButtonItem>
+                {isInstalling && (
+                  <div style={{ marginTop: '6px', width: '100%' }}>
+                    <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '4px', height: '6px', width: '100%', overflow: 'hidden' }}>
+                      <div style={{ background: '#1a9fff', width: `${installProgress}%`, height: '100%', borderRadius: '4px', transition: 'width 0.2s ease-in-out' }} />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : mode === "native" ? (
@@ -416,12 +511,19 @@ function Content() {
               <ButtonItem
                 layout="below"
                 onClick={handleInstallProton}
-                disabled={isProtonInstalled}
+                disabled={isProtonInstalled || isInstalling}
                 // @ts-ignore
                 style={{ marginTop: '8px' }}
               >
-                {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+                {isProtonInstalled ? t("btnProtonInstalled") : (isInstalling ? getStatusText(installStatus, installProgress) : t("btnInstallProton"))}
               </ButtonItem>
+              {isInstalling && (
+                <div style={{ marginTop: '6px', width: '100%' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '4px', height: '6px', width: '100%', overflow: 'hidden' }}>
+                    <div style={{ background: '#1a9fff', width: `${installProgress}%`, height: '100%', borderRadius: '4px', transition: 'width 0.2s ease-in-out' }} />
+                  </div>
+                </div>
+              )}
             </div>
           )
         }
@@ -465,12 +567,19 @@ function Content() {
               <ButtonItem
                 layout="below"
                 onClick={handleInstallProton}
-                disabled={isProtonInstalled}
+                disabled={isProtonInstalled || isInstalling}
                 // @ts-ignore
                 style={{ marginTop: '12px' }}
               >
-                {isProtonInstalled ? t("btnProtonInstalled") : t("btnInstallProton")}
+                {isProtonInstalled ? t("btnProtonInstalled") : (isInstalling ? getStatusText(installStatus, installProgress) : t("btnInstallProton"))}
               </ButtonItem>
+              {isInstalling && (
+                <div style={{ marginTop: '8px', width: '100%', padding: '0 4px' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '4px', height: '6px', width: '100%', overflow: 'hidden' }}>
+                    <div style={{ background: '#1a9fff', width: `${installProgress}%`, height: '100%', borderRadius: '4px', transition: 'width 0.2s ease-in-out' }} />
+                  </div>
+                </div>
+              )}
             </div>
           </PanelSectionRow>
         ) : (
