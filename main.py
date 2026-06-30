@@ -83,6 +83,7 @@ class Plugin:
         self.last_pressed_key = None
         self.pressed_proton_keys = set()
         self.linux_active = {}
+        self.latest_version_tag = None
 
     def load_settings(self):
         """Загрузка конфигурации для каждой игры"""
@@ -180,10 +181,41 @@ class Plugin:
         decky_plugin.logger.info("No match found")
         return False
 
+    async def is_specific_proton_speedhack_installed(self, version_tag: str):
+        dirs = [
+            os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
+            os.path.expanduser("~/.steam/root/compatibilitytools.d")
+        ]
+        version_lower = version_tag.lower()
+        for d in dirs:
+            if os.path.isdir(d):
+                try:
+                    for item in os.listdir(d):
+                        if os.path.isdir(os.path.join(d, item)):
+                            if item.lower() == version_lower:
+                                return True
+                except Exception as e:
+                    decky_plugin.logger.error(f"Error scanning compatibility directory {d}: {e}")
+        return False
+
     async def is_proton_speedhack_installed(self, *args, **kwargs):
-        path1 = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/Proton-SpeedHack")
-        path2 = os.path.expanduser("~/.steam/root/compatibilitytools.d/Proton-SpeedHack")
-        return os.path.isdir(path1) or os.path.isdir(path2)
+        if self.latest_version_tag:
+            return await self.is_specific_proton_speedhack_installed(self.latest_version_tag)
+
+        dirs = [
+            os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
+            os.path.expanduser("~/.steam/root/compatibilitytools.d")
+        ]
+        for d in dirs:
+            if os.path.isdir(d):
+                try:
+                    for item in os.listdir(d):
+                        if os.path.isdir(os.path.join(d, item)):
+                            if item.lower().startswith("proton-speedhack"):
+                                return True
+                except Exception as e:
+                    decky_plugin.logger.error(f"Error scanning compatibility directory {d}: {e}")
+        return False
 
     async def install_proton_speedhack(self, *args, **kwargs):
         try:
@@ -191,11 +223,29 @@ class Plugin:
             import tarfile
             import json
             import tempfile
+            import ssl
+            import shutil
+            
+            # Create an unverified SSL context to bypass SSL validation errors in Python environments
+            # where root CA certificates are missing or misconfigured.
+            ssl_context = ssl._create_unverified_context()
             
             req = urllib.request.Request("https://api.github.com/repos/LtSquigs/Proton-SpeedHack/releases/latest")
             req.add_header('User-Agent', 'Decky-Speedhack')
-            with urllib.request.urlopen(req) as response:
+            with urllib.request.urlopen(req, context=ssl_context) as response:
                 data = json.loads(response.read().decode('utf-8'))
+                
+            tag_name = data.get('tag_name')
+            if not tag_name:
+                decky_plugin.logger.error("Proton-SpeedHack latest tag name not found")
+                return False
+                
+            self.latest_version_tag = tag_name
+            
+            # Check if this specific version is already installed
+            if await self.is_specific_proton_speedhack_installed(tag_name):
+                decky_plugin.logger.info(f"Proton-SpeedHack version {tag_name} is already installed, skipping installation.")
+                return True
                 
             download_url = None
             for asset in data.get('assets', []):
@@ -209,10 +259,32 @@ class Plugin:
                 
             tmp_dir = tempfile.mkdtemp()
             tmp_file = os.path.join(tmp_dir, "proton.tar.gz")
-            urllib.request.urlretrieve(download_url, tmp_file)
+            
+            # Download file using urllib.request.urlopen to pass the unverified SSL context
+            download_req = urllib.request.Request(download_url)
+            download_req.add_header('User-Agent', 'Decky-Speedhack')
+            with urllib.request.urlopen(download_req, context=ssl_context) as response:
+                with open(tmp_file, "wb") as out_file:
+                    out_file.write(response.read())
             
             target_dir = os.path.expanduser("~/.local/share/Steam/compatibilitytools.d/")
             os.makedirs(target_dir, exist_ok=True)
+            
+            # Clean up old proton-speedhack versions to avoid cluttering steam UI
+            dirs = [
+                os.path.expanduser("~/.local/share/Steam/compatibilitytools.d"),
+                os.path.expanduser("~/.steam/root/compatibilitytools.d")
+            ]
+            for d in dirs:
+                if os.path.isdir(d):
+                    for item in os.listdir(d):
+                        if os.path.isdir(os.path.join(d, item)):
+                            if item.lower().startswith("proton-speedhack") and item.lower() != tag_name.lower():
+                                try:
+                                    shutil.rmtree(os.path.join(d, item))
+                                    decky_plugin.logger.info(f"Removed old Proton-SpeedHack directory: {item}")
+                                except Exception as e:
+                                    decky_plugin.logger.error(f"Failed to remove old version {item}: {e}")
             
             with tarfile.open(tmp_file, "r:gz") as tar:
                 tar.extractall(path=target_dir)
@@ -440,10 +512,35 @@ class Plugin:
             self.save_settings()
         return True
 
+    async def fetch_latest_proton_version(self):
+        try:
+            import urllib.request
+            import json
+            import ssl
+            
+            ssl_context = ssl._create_unverified_context()
+            req = urllib.request.Request("https://api.github.com/repos/LtSquigs/Proton-SpeedHack/releases/latest")
+            req.add_header('User-Agent', 'Decky-Speedhack')
+            
+            def fetch():
+                with urllib.request.urlopen(req, context=ssl_context) as response:
+                    return json.loads(response.read().decode('utf-8'))
+                    
+            loop = asyncio.get_running_loop()
+            data = await loop.run_in_executor(None, fetch)
+            
+            tag_name = data.get('tag_name')
+            if tag_name:
+                self.latest_version_tag = tag_name
+                decky_plugin.logger.info(f"Fetched latest Proton-SpeedHack version tag: {tag_name}")
+        except Exception as e:
+            decky_plugin.logger.error(f"Failed to fetch latest Proton-SpeedHack version in background: {e}")
+
     async def _main(self):
         decky_plugin.logger.info("Decky-Speedhack инициализирован!")
         self.running = True
         asyncio.create_task(self.hotkey_daemon())
+        asyncio.create_task(self.fetch_latest_proton_version())
 
     async def _unload(self):
         decky_plugin.logger.info("Decky-Speedhack выгружен!")
