@@ -12,7 +12,9 @@ The project consists of three tightly coupled components:
    - **Responsibilities**: 
      - Manages the user interface, active game detection, and state.
      - Implements a **Global Presets Manager** for sharing speed presets across games, and an **Active Mods Manager** with collapsible nested categories (Native/Proton) to cleanly track and remove hooks.
-     - Automatically parses `window.appDetailsStore` to detect the currently running game's `strCompatToolName`. If it contains `proton-speedhack-`, it defaults to `proton` mode; otherwise, it defaults to `safe` (LD_PRELOAD) mode.
+     - **Smart Mode Recommendation**: Automatically checks `window.appDetailsStore` to detect if the currently selected game uses a Proton compatibility layer (either standard Proton or `proton-speedhack`). If it uses Proton, it recommends **Windows / Proton** mode; otherwise, it recommends **Linux / SteamOS** mode. The recommended button displays a `RECOMMENDED` text badge and a subtle blue glow/border when inactive.
+     - **Help Modal (`?`) Integration**: If the speedhack is disabled, clicking the `?` help button shows instructions for both Native and Proton modes (including the installation button). If enabled, it shows only the instructions for the active mode.
+     - **Focused Paragraph Scrolling**: Split long menu instructions into individual `<Focusable>` components, enabling SteamOS controller D-pad/joystick navigation to scroll through text smoothly page-by-page.
      - Communicates with the Python backend via Decky Loader's IPC `call()` API.
      - Modifies Steam's `Launch Options` safely, storing original configurations in the backend database so they can be restored upon clearing.
 
@@ -23,6 +25,9 @@ The project consists of three tightly coupled components:
      - Manages the persistent settings JSON database (`settings.json`).
      - Listens to RAW `/dev/input/` events via `asyncio` to detect global hardware keystrokes asynchronously, avoiding overlay focus requirements.
      - Manages "On The Fly" speed modification by generating dynamic configuration files (`/tmp/decky_speedhack_{APPID}`) for the LD_PRELOAD library to read.
+     - **Non-Blocking Background Installation**: Installation of `Proton-SpeedHack` is fully asynchronous. Metadata fetching, file downloading (chunked by 1MB), folder extraction, and cleanup are executed in a thread pool executor (`loop.run_in_executor`) to prevent blocking the Python asyncio event loop, which could cause timeouts and daemon restarts.
+     - **SSL Certificate Bypass**: Performs HTTPS downloads using `ssl._create_unverified_context()` to bypass certificate validation errors on SteamOS environments missing root CA certificates.
+     - **Safe Folder Cleanup**: Searches the compatibility tools directory and removes older versions of `proton-speedhack-*` *only after* the new archive has been successfully downloaded, ensuring the user is not left with a broken installation if the download fails.
      - Executes advanced IPC for the **Proton-SpeedHack** mode by scanning `/proc/` to find `steam.exe` with a matching `SteamAppId` in its environment, then dispatching structured payload data over `SIGUSR1` using `libc.sigqueue` to interact directly with the C++ hooks in the customized Proton build.
 
 3. **Core Injection (C Library)**

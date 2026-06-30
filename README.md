@@ -19,7 +19,7 @@
 
 You can install the plugin directly from the Decky Plugin Store.
 
-> **Note:** If you plan to use the speedhack with Windows games running through Proton, you **must** also install the custom [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) compatibility layer.
+> **Note:** If you plan to use the speedhack with Windows games running through Proton, you **must** also install the custom [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack) compatibility layer. You can install it directly from the plugin interface: either from the main screen (when no game is selected) or inside the Help modal (`?`) next to Working Mode (when a game is selected).
 
 ## How to Use
 
@@ -81,7 +81,7 @@ If you test the speedhack with other games, please let us know or open an issue 
 
 Рекомендуемый способ — установка напрямую из встроенного магазина Decky Plugin Store.
 
-> **Примечание:** Если вы планируете использовать плагин с Windows-играми (через Proton), вам **обязательно** нужно дополнительно установить слой совместимости [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack).
+> **Примечание:** Если вы планируете использовать плагин с Windows-играми (через Proton), вам **обязательно** нужно дополнительно установить слой совместимости [Proton-SpeedHack](https://github.com/LtSquigs/Proton-SpeedHack). Вы можете установить его прямо из интерфейса плагина: либо кнопкой на главном экране (когда игра не выбрана), либо внутри модального окна справки (`?`) рядом с заголовком режима работы (при выбранной игре).
 
 ## Использование
 
