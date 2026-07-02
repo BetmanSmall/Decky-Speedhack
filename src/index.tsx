@@ -27,6 +27,16 @@ function Content() {
   type Preset = { speed: number; key: string | null };
   const [mode, setMode] = useState<string>("native");
   const [appId, setAppId] = useState<string>("0");
+  const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
+  const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
+  const [globalPresetName, setGlobalPresetName] = useState<string>("");
+  const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
+  const [recommendedMode, setRecommendedMode] = useState<"native" | "proton">("native");
+  
+  const [isInstalling, setIsInstalling] = useState<boolean>(false);
+  const [installProgress, setInstallProgress] = useState<number>(0);
+  const [installStatus, setInstallStatus] = useState<string>("idle");
+  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [protonToggle, setProtonToggle] = useState<number>(1);
   const [protonKey, setProtonKey] = useState<string>("page_down");
   const [waitingProtonKey, setWaitingProtonKey] = useState<number | null>(null);
@@ -79,34 +89,62 @@ function Content() {
     localStorage.setItem("decky-speedhack-presets-expanded", isPresetsExpanded.toString());
   }, [isPresetsExpanded]);
 
+  const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
-    if (focusedBtn) {
-      localStorage.setItem("decky-speedhack-last-focus", focusedBtn);
-    }
+    lastFocusRef.current = focusedBtn;
+    if (!focusedBtn) return;
+    const timer = setTimeout(() => {
+      if (lastFocusRef.current === focusedBtn) {
+        localStorage.setItem("decky-speedhack-last-focus", focusedBtn);
+      }
+    }, 100);
+    return () => clearTimeout(timer);
   }, [focusedBtn]);
 
+  const [focusRestored, setFocusRestored] = useState<boolean>(false);
+
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setFocusRestored(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (focusRestored) return;
     const lastFocusedId = localStorage.getItem("decky-speedhack-last-focus");
-    if (lastFocusedId) {
+    if (!lastFocusedId) {
+      setFocusRestored(true);
+      return;
+    }
+    const element = document.getElementById(lastFocusedId);
+    if (element) {
       const timer = setTimeout(() => {
-        const element = document.getElementById(lastFocusedId);
-        if (element) {
-          element.focus();
+        const el = document.getElementById(lastFocusedId);
+        if (el) {
+          const isFocusable = el.getAttribute("tabindex") === "0" || 
+                              el.classList.contains("Focusable") || 
+                              el.tagName === "INPUT" || 
+                              el.tagName === "BUTTON" || 
+                              el.tagName === "SELECT";
+                              
+          if (isFocusable) {
+            el.focus();
+          } else {
+            const focusableChild = el.querySelector('[tabindex="0"], .Focusable, input, button, select');
+            if (focusableChild) {
+              (focusableChild as HTMLElement).focus();
+            } else {
+              el.focus();
+            }
+          }
         }
-      }, 150);
+      }, 50);
+      setFocusRestored(true);
       return () => clearTimeout(timer);
     }
-  }, []);
-  const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
-  const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
-  const [globalPresetName, setGlobalPresetName] = useState<string>("");
-  const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
-  const [recommendedMode, setRecommendedMode] = useState<"native" | "proton">("native");
-  
-  const [isInstalling, setIsInstalling] = useState<boolean>(false);
-  const [installProgress, setInstallProgress] = useState<number>(0);
-  const [installStatus, setInstallStatus] = useState<string>("idle");
-  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  }, [enabled, mode, activeGames, presets, globalPresetLists, focusRestored]);
+
 
   const getStatusText = (status: string, progress: number) => {
     const isRu = lang === "ru";
@@ -597,13 +635,14 @@ function Content() {
         {appId === "0" ? (
           <PanelSectionRow>
             <div style={{ padding: '8px 0', textAlign: 'center', color: '#a0a0a0' }}>
-              <ButtonItem
-                {...focusProps("open-github")}
-                layout="below"
-                onClick={() => Navigation.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
-              >
-                {t("openGithub")}
-              </ButtonItem>
+              <div {...focusProps("open-github")}>
+                <ButtonItem
+                  layout="below"
+                  onClick={() => Navigation.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
+                >
+                  {t("openGithub")}
+                </ButtonItem>
+              </div>
               {t("noGameDesc").split("\n\n").map((paragraph, idx) => (
                 <Focusable
                   key={idx}
@@ -627,16 +666,15 @@ function Content() {
                   </div>
                 </Focusable>
               ))}
-              <ButtonItem
-                {...focusProps("install-proton-main")}
-                layout="below"
-                onClick={handleInstallProton}
-                disabled={isProtonInstalled || isInstalling}
-                // @ts-ignore
-                style={{ marginTop: '12px' }}
-              >
-                {isProtonInstalled ? t("btnProtonInstalled") : (isInstalling ? getStatusText(installStatus, installProgress) : t("btnInstallProton"))}
-              </ButtonItem>
+              <div {...focusProps("install-proton-main")} style={{ marginTop: '12px' }}>
+                <ButtonItem
+                  layout="below"
+                  onClick={handleInstallProton}
+                  disabled={isProtonInstalled || isInstalling}
+                >
+                  {isProtonInstalled ? t("btnProtonInstalled") : (isInstalling ? getStatusText(installStatus, installProgress) : t("btnInstallProton"))}
+                </ButtonItem>
+              </div>
               {isInstalling && (
                 <div style={{ marginTop: '8px', width: '100%', padding: '0 4px' }}>
                   <div style={{ background: 'rgba(255,255,255,0.07)', borderRadius: '4px', height: '6px', width: '100%', overflow: 'hidden' }}>
@@ -820,9 +858,8 @@ function Content() {
                     <div style={{ fontSize: '12px', color: '#a0a0a0', fontStyle: 'italic', paddingBottom: '4px' }}>
                       {t("protonAdvancedHint")}
                     </div>
-                    <div style={{ whiteSpace: 'pre-wrap' }}>
+                    <div {...focusProps('proton-toggle')} style={{ whiteSpace: 'pre-wrap' }}>
                       <ToggleField
-                        {...focusProps('proton-toggle')}
                         label={t("protonToggleLabel")}
                         description={t("protonToggleDesc")}
                         checked={protonToggle === 0}
@@ -933,9 +970,8 @@ function Content() {
 
               <PanelSectionRow>
               <Field label={t("customSpeedInput")}>
-                <div style={{ width: '130px' }}>
+                <div {...focusProps('custom-speed-input')} style={{ width: '130px' }}>
                   <TextField
-                    {...focusProps('custom-speed-input')}
                     style={{ height: '30px', minHeight: '30px', padding: '0 8px', fontSize: '14px' }}
                     value={speedStr}
                     mustBeNumeric={true}
@@ -951,64 +987,67 @@ function Content() {
               </Field>
             </PanelSectionRow>
             <PanelSectionRow>
-              <SliderField
-                {...focusProps('slider-field')}
-                label={`${t("speedMultiplier")} ${speed}x`}
-                value={speedToSlider(speed)}
-                min={0}
-                max={54}
-                step={1}
-                showValue={false}
-                onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
-              />
+              <div {...focusProps('slider-field')}>
+                <SliderField
+                  label={`${t("speedMultiplier")} ${speed}x`}
+                  value={speedToSlider(speed)}
+                  min={0}
+                  max={54}
+                  step={1}
+                  showValue={false}
+                  onChange={(val: number) => updateSettings(enabled, sliderToSpeed(val), mode, presets)}
+                />
+              </div>
             </PanelSectionRow>
 
             <PanelSectionRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '12px' }}>
-                <ButtonItem
-                  {...focusProps('toggle-presets')}
-                  layout="below"
-                  bottomSeparator="none"
-                  onClick={() => setIsPresetsExpanded(!isPresetsExpanded)}
-                  // @ts-ignore
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: '0',
-                    height: '36px',
-                    borderRadius: '4px',
-                    fontSize: '14px'
-                  }}
-                >
-                  <div style={{ flex: 1, textAlign: 'center' }}>
-                    {t("presetsTitle")} ({presets.length}) {isPresetsExpanded ? '▲' : '▼'}
-                  </div>
-                </ButtonItem>
+                <div {...focusProps('toggle-presets')}>
+                  <ButtonItem
+                    layout="below"
+                    bottomSeparator="none"
+                    onClick={() => setIsPresetsExpanded(!isPresetsExpanded)}
+                    // @ts-ignore
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '0',
+                      height: '36px',
+                      borderRadius: '4px',
+                      fontSize: '14px'
+                    }}
+                  >
+                    <div style={{ flex: 1, textAlign: 'center' }}>
+                      {t("presetsTitle")} ({presets.length}) {isPresetsExpanded ? '▲' : '▼'}
+                    </div>
+                  </ButtonItem>
+                </div>
 
                 {isPresetsExpanded && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
                     
-                    <ButtonItem
-                      {...focusProps('toggle-global-manager')}
-                      layout="below"
-                      bottomSeparator="none"
-                      // @ts-ignore
-                      style={{ height: '30px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}
-                      onClick={() => {
-                        if (!showGlobalManager) {
-                          // @ts-ignore
-                          const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
-                          const gameName = details?.strDisplayName || "My Presets";
-                          setGlobalPresetName(gameName);
-                        }
-                        setShowGlobalManager(!showGlobalManager);
-                      }}
-                    >
-                      <div style={{ flex: 1, textAlign: 'center', fontSize: '13px' }}>
-                        {t("globalManagerBtn")} {showGlobalManager ? '▲' : '▼'}
-                      </div>
-                    </ButtonItem>
+                    <div {...focusProps('toggle-global-manager')}>
+                      <ButtonItem
+                        layout="below"
+                        bottomSeparator="none"
+                        // @ts-ignore
+                        style={{ height: '30px', padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '4px' }}
+                        onClick={() => {
+                          if (!showGlobalManager) {
+                            // @ts-ignore
+                            const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
+                            const gameName = details?.strDisplayName || "My Presets";
+                            setGlobalPresetName(gameName);
+                          }
+                          setShowGlobalManager(!showGlobalManager);
+                        }}
+                      >
+                        <div style={{ flex: 1, textAlign: 'center', fontSize: '13px' }}>
+                          {t("globalManagerBtn")} {showGlobalManager ? '▲' : '▼'}
+                        </div>
+                      </ButtonItem>
+                    </div>
 
                     {showGlobalManager && (
                       <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '6px' }}>
@@ -1054,13 +1093,14 @@ function Content() {
                           </div>
                         )}
 
-                        <TextField
-                          {...focusProps('global-preset-name-input')}
-                          value={globalPresetName}
-                          onChange={(e: any) => setGlobalPresetName(e.target.value)}
-                          // @ts-ignore
-                          placeholder={t("globalNamePlaceholder")}
-                        />
+                        <div {...focusProps('global-preset-name-input')}>
+                          <TextField
+                            value={globalPresetName}
+                            onChange={(e: any) => setGlobalPresetName(e.target.value)}
+                            // @ts-ignore
+                            placeholder={t("globalNamePlaceholder")}
+                          />
+                        </div>
                         
                         <Focusable
                           {...focusProps('gsave')}
@@ -1206,20 +1246,21 @@ function Content() {
           <PanelSectionRow>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
               <div style={{ height: '1px', background: '#32353a', margin: '4px 0 8px 0' }} />
-              <ButtonItem
-                {...focusProps('toggle-active-mods')}
-                layout="below"
-                bottomSeparator="none"
-                onClick={() => setIsActiveGamesExpanded(!isActiveGamesExpanded)}
-                // @ts-ignore
-                style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0', height: '36px', borderRadius: '4px', fontSize: '14px'
-                }}
-              >
-                <div style={{ flex: 1, textAlign: 'center' }}>
-                  {t("titleActiveMods")} ({activeGames.length}) {isActiveGamesExpanded ? '▲' : '▼'}
-                </div>
-              </ButtonItem>
+              <div {...focusProps('toggle-active-mods')}>
+                <ButtonItem
+                  layout="below"
+                  bottomSeparator="none"
+                  onClick={() => setIsActiveGamesExpanded(!isActiveGamesExpanded)}
+                  // @ts-ignore
+                  style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0', height: '36px', borderRadius: '4px', fontSize: '14px'
+                  }}
+                >
+                  <div style={{ flex: 1, textAlign: 'center' }}>
+                    {t("titleActiveMods")} ({activeGames.length}) {isActiveGamesExpanded ? '▲' : '▼'}
+                  </div>
+                </ButtonItem>
+              </div>
 
               {isActiveGamesExpanded && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
@@ -1387,15 +1428,17 @@ function Content() {
       <PanelSection>
         <PanelSectionRow>
           <div style={{ height: '1px', background: '#32353a', margin: '8px 0 12px 0' }} />
-          <DropdownItem
-            label={t("language")}
-            rgOptions={[
-              { data: "en", label: "English" },
-              { data: "ru", label: "Русский" }
-            ]}
-            selectedOption={lang}
-            onChange={(opt: any) => updateLang(opt.data)}
-          />
+          <div {...focusProps('language-dropdown')}>
+            <DropdownItem
+              label={t("language")}
+              rgOptions={[
+                { data: "en", label: "English" },
+                { data: "ru", label: "Русский" }
+              ]}
+              selectedOption={lang}
+              onChange={(opt: any) => updateLang(opt.data)}
+            />
+          </div>
         </PanelSectionRow>
       </PanelSection>
     </>
