@@ -15,6 +15,15 @@ The project consists of three tightly coupled components:
      - **Smart Mode Recommendation**: Automatically checks `window.appDetailsStore` to detect if the currently selected game uses a Proton compatibility layer (either standard Proton or `proton-speedhack`). If it uses Proton, it recommends **Windows / Proton** mode; otherwise, it recommends **Linux / SteamOS** mode. The recommended button displays a `RECOMMENDED` text badge and a subtle blue glow/border when inactive.
      - **Help Modal (`?`) Integration**: If the speedhack is disabled, clicking the `?` help button shows instructions for both Native and Proton modes (including the installation button). If enabled, it shows only the instructions for the active mode.
      - **Focused Paragraph Scrolling**: Split long menu instructions into individual `<Focusable>` components, enabling SteamOS controller D-pad/joystick navigation to scroll through text smoothly page-by-page.
+     - **Focus Persistence & Restoration Engine**:
+       - Implements a custom `focusProps` hook mapping active gamepad focus state to `localStorage` key `"decky-speedhack-last-focus"`.
+       - Because native Steam UI inputs (`SliderField`, `TextField`, `DropdownItem`, `ToggleField`) discard direct HTML attributes, they are wrapped in parent `div` containers carrying the target `id` and `onFocus` bubble-up listeners.
+       - **Multi-Window Overlay Query Resolution**: Since the QAM (Quick Access Menu) runs in a separate window/overlay DOM context, standard `document.getElementById` fails (it searches the main window instead). The plugin resolves this by attaching a `containerRef` to the root component and calling `containerRef.current.ownerDocument.getElementById(lastFocusedId)` to target the correct DOM tree dynamically.
+       - **Debounced Save Action**: Saves focused buttons using a 100ms debounce buffer to filter out garbage focus shifts when the QAM is unmounting and closing.
+       - **Leaf Element Target Centering**: Inspects containers to focus standard controls (`input`, `button`, `select`) or the deepest leaf-level `.Focusable` element, then calls `.scrollIntoView({ block: "nearest" })` to automatically scroll the QAM page and center the restored item.
+     - **State Persistence**:
+       - Persists collapsible states (`isActiveGamesExpanded`, `isNativeExpanded`, `isProtonExpanded`, `isProtonAdvancedExpanded`, `isPresetsExpanded`, `showGlobalManager`) in `localStorage` across restarts.
+       - Persists the typed preset list name (`globalPresetName`) in `localStorage` and automatically updates/resets it to the active game name ONLY when switching games (detecting `appId` change).
      - Communicates with the Python backend via Decky Loader's IPC `call()` API.
      - Modifies Steam's `Launch Options` safely, storing original configurations in the backend database so they can be restored upon clearing.
 
@@ -62,7 +71,9 @@ When a user clicks "Clear: <Game>":
 4. Frontend restores the original Launch Options in Steam, cleanly erasing any trace of the speedhack.
 
 ## 🧩 Build Process
-The project uses a `deploy.sh` script to manage the complex build process on the Steam Deck:
+The project uses a portable `deploy.sh` script to manage the complex build process on the Steam Deck:
+- Dynamically resolves its `SOURCE_DIR` relative to the script's folder (`dirname "${BASH_SOURCE[0]}"`), allowing execution from any directory.
 - Automatically installs system dependencies (`steamos-readonly disable`, `base-devel`, etc.) if compiling the C component fails.
+- Supports `.env` configuration file containing the `DECK_PASSWORD` to automate administrative `sudo` operations during build.
 - Uses `pnpm` and `rollup` to bundle the TypeScript frontend.
 - Copies all artifacts to the Decky Loader plugin directory and restarts the `plugin_loader` service.
