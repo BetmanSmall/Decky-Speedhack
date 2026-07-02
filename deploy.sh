@@ -4,7 +4,7 @@
 set -e
 
 PLUGIN_NAME="Decky-Speedhack"
-SOURCE_DIR="/home/deck/Code/DeckyLoaderPlugins/$PLUGIN_NAME"
+SOURCE_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 PLUGINS_DIR="/home/deck/homebrew/plugins"
 TARGET_DIR="$PLUGINS_DIR/$PLUGIN_NAME"
 

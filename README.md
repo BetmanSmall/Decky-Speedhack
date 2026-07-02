@@ -56,6 +56,30 @@ The workflow is almost identical for both Linux and Windows games.
 
 If you test the speedhack with other games, please let us know or open an issue on GitHub!
 
+## Manual Installation (for Developers)
+
+If you want to build and install the plugin manually on your Steam Deck:
+1. Switch your Steam Deck to **Desktop Mode**.
+2. Open a terminal and clone this repository into any folder:
+   ```bash
+   git clone https://github.com/BetmanSmall/Decky-Speedhack.git
+   ```
+3. Navigate to the cloned directory:
+   ```bash
+   cd Decky-Speedhack
+   ```
+4. (Optional) Create a `.env` file containing your Steam Deck sudo password to automate the installation process:
+   ```bash
+   echo "DECK_PASSWORD=your_password" > .env
+   ```
+5. Run the deployment script:
+   ```bash
+   chmod +x deploy.sh
+   ./deploy.sh
+   ```
+
+The script is fully automated: it dynamically resolves its installation directory, installs required system tools (compilers, Node.js dependencies), builds the C-backend and TS-frontend, copies the files to the Decky Loader plugins folder, and restarts the plugin loader.
+
 ---
 *For technical architecture and development details, see [DEVELOPMENT.md](./DEVELOPMENT.md).*
 
@@ -117,6 +141,30 @@ If you test the speedhack with other games, please let us know or open an issue 
 - Работает: The Lord of the Rings: War of the Ring, The Settlers 5: Heritage of Kings
 
 Если вы проверили плагин в других играх — пожалуйста, поделитесь результатами в Issues на GitHub!
+
+## Ручная установка (для разработчиков)
+
+Если вы хотите собрать и установить плагин вручную на свой Steam Deck:
+1. Переключите Steam Deck в **Режим рабочего стола**.
+2. Откройте терминал и склонируйте репозиторий в любую папку:
+   ```bash
+   git clone https://github.com/BetmanSmall/Decky-Speedhack.git
+   ```
+3. Перейдите в папку с плагином:
+   ```bash
+   cd Decky-Speedhack
+   ```
+4. (Необязательно) Создайте файл `.env` с вашим паролем от пользователя `deck`, чтобы скрипт автоматически вводил его при вызовах `sudo`:
+   ```bash
+   echo "DECK_PASSWORD=ваш_пароль" > .env
+   ```
+5. Запустите скрипт установки:
+   ```bash
+   chmod +x deploy.sh
+   ./deploy.sh
+   ```
+
+Скрипт полностью автономен: он сам определяет текущую папку запуска, проверяет и устанавливает необходимые системные зависимости, компиляторы и Node.js, собирает C-библиотеку и интерфейс, копирует их в директорию Decky Loader (`/home/deck/homebrew/plugins/`) и перезапускает плагин-лоадер.
 
 ---
 *Подробная информация об архитектуре для разработчиков находится в файле [DEVELOPMENT.md](./DEVELOPMENT.md).*
