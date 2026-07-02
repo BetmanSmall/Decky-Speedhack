@@ -32,7 +32,9 @@ function Content() {
     return localStorage.getItem("decky-speedhack-show-global-manager") === "true";
   });
   const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
-  const [globalPresetName, setGlobalPresetName] = useState<string>("");
+  const [globalPresetName, setGlobalPresetName] = useState<string>(() => {
+    return localStorage.getItem("decky-speedhack-global-preset-name") || "";
+  });
   const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
   const [recommendedMode, setRecommendedMode] = useState<"native" | "proton">("native");
   
@@ -96,15 +98,21 @@ function Content() {
     localStorage.setItem("decky-speedhack-show-global-manager", showGlobalManager.toString());
   }, [showGlobalManager]);
 
-  const lastPopulatedAppId = useRef<string>("");
   useEffect(() => {
-    if (appId !== "0" && appId !== lastPopulatedAppId.current) {
-      // @ts-ignore
-      const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
-      const gameName = details?.strDisplayName || "";
-      if (gameName) {
-        setGlobalPresetName(gameName);
-        lastPopulatedAppId.current = appId;
+    localStorage.setItem("decky-speedhack-global-preset-name", globalPresetName);
+  }, [globalPresetName]);
+
+  useEffect(() => {
+    if (appId !== "0") {
+      const savedAppId = localStorage.getItem("decky-speedhack-last-app-id-for-preset") || "";
+      if (appId !== savedAppId) {
+        // @ts-ignore
+        const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
+        const gameName = details?.strDisplayName || "";
+        if (gameName) {
+          setGlobalPresetName(gameName);
+          localStorage.setItem("decky-speedhack-last-app-id-for-preset", appId);
+        }
       }
     }
   }, [appId, showGlobalManager]);
