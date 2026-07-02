@@ -125,25 +125,22 @@ function Content() {
 
     if (element) {
       const timer = setTimeout(() => {
-        const isFocusable = element.getAttribute("tabindex") === "0" || 
-                            element.classList.contains("Focusable") || 
-                            element.tagName === "INPUT" || 
-                            element.tagName === "BUTTON" || 
-                            element.tagName === "SELECT";
-                            
         let focusedEl: HTMLElement | null = null;
-        if (isFocusable) {
+        
+        let focusableChild = element.querySelector('input, button, select') as HTMLElement | null;
+        if (!focusableChild) {
+          const descendants = element.querySelectorAll('[tabindex="0"], .Focusable');
+          if (descendants.length > 0) {
+            focusableChild = descendants[descendants.length - 1] as HTMLElement;
+          }
+        }
+        
+        if (focusableChild) {
+          focusableChild.focus();
+          focusedEl = focusableChild;
+        } else {
           element.focus();
           focusedEl = element;
-        } else {
-          const focusableChild = element.querySelector('[tabindex="0"], .Focusable, input, button, select');
-          if (focusableChild) {
-            (focusableChild as HTMLElement).focus();
-            focusedEl = focusableChild as HTMLElement;
-          } else {
-            element.focus();
-            focusedEl = element;
-          }
         }
         
         console.log(`[Speedhack Focus Debug] Focus target: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className) : "none"}`);
