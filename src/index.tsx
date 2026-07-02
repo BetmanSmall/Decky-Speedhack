@@ -20,6 +20,7 @@ import { call, toaster } from "@decky/api";
 import { translations } from "./locales";
 
 function Content() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const [lang, setLang] = useState<"en" | "ru">("en");
   const [enabled, setEnabled] = useState<boolean>(false);
   const [speed, setSpeed] = useState<number>(1.0);
@@ -117,13 +118,15 @@ function Content() {
       setFocusRestored(true);
       return;
     }
-    const element = document.getElementById(lastFocusedId);
+    const doc = containerRef.current?.ownerDocument || document;
+    const element = doc.getElementById(lastFocusedId);
     
     console.log(`[Speedhack Focus Debug] ID from storage: ${lastFocusedId}, element found: ${!!element}`);
 
     if (element) {
       const timer = setTimeout(() => {
-        const el = document.getElementById(lastFocusedId);
+        const d = containerRef.current?.ownerDocument || document;
+        const el = d.getElementById(lastFocusedId);
         if (el) {
           const isFocusable = el.getAttribute("tabindex") === "0" || 
                               el.classList.contains("Focusable") || 
@@ -152,7 +155,7 @@ function Content() {
       setFocusRestored(true);
       return () => clearTimeout(timer);
     }
-  }, [enabled, mode, activeGames, presets, globalPresetLists, focusRestored]);
+  }, [enabled, mode, appId, activeGames, presets, globalPresetLists, focusRestored]);
 
 
   const getStatusText = (status: string, progress: number) => {
@@ -639,7 +642,7 @@ function Content() {
   };
 
   return (
-    <>
+    <div ref={containerRef}>
       <PanelSection title={t("titleSettings")}>
         {appId === "0" ? (
           <PanelSectionRow>
@@ -1450,7 +1453,7 @@ function Content() {
           </div>
         </PanelSectionRow>
       </PanelSection>
-    </>
+    </div>
   );
 }
 
