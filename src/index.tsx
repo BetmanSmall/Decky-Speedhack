@@ -549,17 +549,23 @@ function Content() {
               {t("noGameDesc").split("\n\n").map((paragraph, idx) => (
                 <Focusable
                   key={idx}
+                  // @ts-ignore
+                  focusable={true}
+                  onFocus={() => setFocusedBtn(`paragraph-${idx}`)}
+                  onBlur={() => setFocusedBtn(null)}
                   style={{
                     marginTop: '10px',
                     padding: '12px',
                     borderRadius: '8px',
                     textAlign: 'left',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(255, 255, 255, 0.05)',
-                    display: 'block'
+                    background: focusedBtn === `paragraph-${idx}` ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.03)',
+                    border: focusedBtn === `paragraph-${idx}` ? '1px solid #1a9fff' : '1px solid rgba(255, 255, 255, 0.05)',
+                    display: 'block',
+                    boxShadow: focusedBtn === `paragraph-${idx}` ? '0 0 8px rgba(26, 159, 255, 0.2)' : 'none',
+                    transition: 'background 0.2s, border-color 0.2s, box-shadow 0.2s'
                   }}
                 >
-                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', color: '#d0d0d0', fontSize: '13px' }}>
+                  <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.4', color: focusedBtn === `paragraph-${idx}` ? '#ffffff' : '#d0d0d0', fontSize: '13px' }}>
                     {paragraph}
                   </div>
                 </Focusable>
