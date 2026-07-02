@@ -32,14 +32,71 @@ function Content() {
   const [waitingProtonKey, setWaitingProtonKey] = useState<number | null>(null);
   type ActiveGame = { id: string; mode: string };
   const [activeGames, setActiveGames] = useState<ActiveGame[]>([]);
-  const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(false);
-  const [isNativeExpanded, setIsNativeExpanded] = useState<boolean>(true);
-  const [isProtonExpanded, setIsProtonExpanded] = useState<boolean>(true);
-  const [isProtonAdvancedExpanded, setIsProtonAdvancedExpanded] = useState<boolean>(false);
+  const [isActiveGamesExpanded, setIsActiveGamesExpanded] = useState<boolean>(() => {
+    return localStorage.getItem("decky-speedhack-active-games-expanded") === "true";
+  });
+  const [isNativeExpanded, setIsNativeExpanded] = useState<boolean>(() => {
+    const saved = localStorage.getItem("decky-speedhack-native-expanded");
+    return saved !== null ? saved === "true" : true;
+  });
+  const [isProtonExpanded, setIsProtonExpanded] = useState<boolean>(() => {
+    const saved = localStorage.getItem("decky-speedhack-proton-expanded");
+    return saved !== null ? saved === "true" : true;
+  });
+  const [isProtonAdvancedExpanded, setIsProtonAdvancedExpanded] = useState<boolean>(() => {
+    return localStorage.getItem("decky-speedhack-proton-advanced-expanded") === "true";
+  });
   const [presets, setPresets] = useState<Preset[]>([]);
   const [waitingKey, setWaitingKey] = useState<number | null>(null);
-  const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(false);
+  const [isPresetsExpanded, setIsPresetsExpanded] = useState<boolean>(() => {
+    return localStorage.getItem("decky-speedhack-presets-expanded") === "true";
+  });
   const [focusedBtn, setFocusedBtn] = useState<string | null>(null);
+
+  const focusProps = (name: string) => ({
+    id: name,
+    onFocus: () => setFocusedBtn(name),
+    onBlur: () => setFocusedBtn(null)
+  });
+
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-active-games-expanded", isActiveGamesExpanded.toString());
+  }, [isActiveGamesExpanded]);
+
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-native-expanded", isNativeExpanded.toString());
+  }, [isNativeExpanded]);
+
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-proton-expanded", isProtonExpanded.toString());
+  }, [isProtonExpanded]);
+
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-proton-advanced-expanded", isProtonAdvancedExpanded.toString());
+  }, [isProtonAdvancedExpanded]);
+
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-presets-expanded", isPresetsExpanded.toString());
+  }, [isPresetsExpanded]);
+
+  useEffect(() => {
+    if (focusedBtn) {
+      localStorage.setItem("decky-speedhack-last-focus", focusedBtn);
+    }
+  }, [focusedBtn]);
+
+  useEffect(() => {
+    const lastFocusedId = localStorage.getItem("decky-speedhack-last-focus");
+    if (lastFocusedId) {
+      const timer = setTimeout(() => {
+        const element = document.getElementById(lastFocusedId);
+        if (element) {
+          element.focus();
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, []);
   const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
   const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
   const [globalPresetName, setGlobalPresetName] = useState<string>("");
@@ -541,6 +598,7 @@ function Content() {
           <PanelSectionRow>
             <div style={{ padding: '8px 0', textAlign: 'center', color: '#a0a0a0' }}>
               <ButtonItem
+                {...focusProps("open-github")}
                 layout="below"
                 onClick={() => Navigation.NavigateToExternalWeb("https://github.com/BetmanSmall/Decky-Speedhack")}
               >
@@ -549,10 +607,9 @@ function Content() {
               {t("noGameDesc").split("\n\n").map((paragraph, idx) => (
                 <Focusable
                   key={idx}
+                  {...focusProps(`paragraph-${idx}`)}
                   // @ts-ignore
                   focusable={true}
-                  onFocus={() => setFocusedBtn(`paragraph-${idx}`)}
-                  onBlur={() => setFocusedBtn(null)}
                   style={{
                     marginTop: '10px',
                     padding: '12px',
@@ -571,6 +628,7 @@ function Content() {
                 </Focusable>
               ))}
               <ButtonItem
+                {...focusProps("install-proton-main")}
                 layout="below"
                 onClick={handleInstallProton}
                 disabled={isProtonInstalled || isInstalling}
@@ -597,10 +655,9 @@ function Content() {
                     {t("modeLabel")}
                   </div>
                   <Focusable
+                    {...focusProps('instruction-btn')}
                     // @ts-ignore
                     focusable={true}
-                    onFocus={() => setFocusedBtn('instruction-btn')}
-                    onBlur={() => setFocusedBtn(null)}
                     onActivate={showInstructionModal}
                     onClick={showInstructionModal}
                     style={{
@@ -616,10 +673,9 @@ function Content() {
                 <Focusable style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
                   <Focusable style={{ display: 'flex', flexDirection: 'row', gap: '4px', width: '100%' }} flow-children="horizontal">
                     <Focusable
+                      {...focusProps("mode-native")}
                       // @ts-ignore
                       focusable={true}
-                      onFocus={() => setFocusedBtn("mode-native")}
-                      onBlur={() => setFocusedBtn(null)}
                       onActivate={() => updateSettings(true, speed, "native", presets, false)}
                       onClick={() => updateSettings(true, speed, "native", presets, false)}
                       style={{
@@ -647,10 +703,9 @@ function Content() {
                       )}
                     </Focusable>
                     <Focusable
+                      {...focusProps("mode-proton")}
                       // @ts-ignore
                       focusable={true}
-                      onFocus={() => setFocusedBtn("mode-proton")}
-                      onBlur={() => setFocusedBtn(null)}
                       onActivate={async () => {
                           const res: any = await call("check_proton_speedhack", { app_id: appId });
                           const isProton = res?.result !== undefined ? res.result : res;
@@ -711,10 +766,9 @@ function Content() {
                     </Focusable>
                   </Focusable>
                   <Focusable
+                    {...focusProps("mode-off")}
                     // @ts-ignore
                     focusable={true}
-                    onFocus={() => setFocusedBtn("mode-off")}
-                    onBlur={() => setFocusedBtn(null)}
                     onActivate={() => updateSettings(false, speed, mode, presets, false)}
                     onClick={() => updateSettings(false, speed, mode, presets, false)}
                     style={{
@@ -746,12 +800,11 @@ function Content() {
             <PanelSectionRow>
               <div style={{ padding: '6px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <Focusable
+                  {...focusProps('proton-advanced')}
                   // @ts-ignore
                   focusable={true}
                   onClick={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
                   onActivate={() => setIsProtonAdvancedExpanded(!isProtonAdvancedExpanded)}
-                  onFocus={() => setFocusedBtn('proton-advanced')}
-                  onBlur={() => setFocusedBtn(null)}
                   style={{ 
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', padding: '6px 4px',
                     background: focusedBtn === 'proton-advanced' ? '#32353a' : 'transparent',
@@ -769,6 +822,7 @@ function Content() {
                     </div>
                     <div style={{ whiteSpace: 'pre-wrap' }}>
                       <ToggleField
+                        {...focusProps('proton-toggle')}
                         label={t("protonToggleLabel")}
                         description={t("protonToggleDesc")}
                         checked={protonToggle === 0}
@@ -884,6 +938,7 @@ function Content() {
               <Field label={t("customSpeedInput")}>
                 <div style={{ width: '130px' }}>
                   <TextField
+                    {...focusProps('custom-speed-input')}
                     style={{ height: '30px', minHeight: '30px', padding: '0 8px', fontSize: '14px' }}
                     value={speedStr}
                     mustBeNumeric={true}
@@ -900,6 +955,7 @@ function Content() {
             </PanelSectionRow>
             <PanelSectionRow>
               <SliderField
+                {...focusProps('slider-field')}
                 label={`${t("speedMultiplier")} ${speed}x`}
                 value={speedToSlider(speed)}
                 min={0}
@@ -913,6 +969,7 @@ function Content() {
             <PanelSectionRow>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '12px' }}>
                 <ButtonItem
+                  {...focusProps('toggle-presets')}
                   layout="below"
                   bottomSeparator="none"
                   onClick={() => setIsPresetsExpanded(!isPresetsExpanded)}
@@ -936,6 +993,7 @@ function Content() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '4px', padding: '8px', background: 'rgba(0,0,0,0.2)', borderRadius: '6px' }}>
                     
                     <ButtonItem
+                      {...focusProps('toggle-global-manager')}
                       layout="below"
                       bottomSeparator="none"
                       // @ts-ignore
@@ -1158,6 +1216,7 @@ function Content() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
               <div style={{ height: '1px', background: '#32353a', margin: '4px 0 8px 0' }} />
               <ButtonItem
+                {...focusProps('toggle-active-mods')}
                 layout="below"
                 bottomSeparator="none"
                 onClick={() => setIsActiveGamesExpanded(!isActiveGamesExpanded)}
