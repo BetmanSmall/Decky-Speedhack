@@ -118,6 +118,13 @@ function Content() {
       return;
     }
     const element = document.getElementById(lastFocusedId);
+    
+    toaster.toast({
+      title: "Focus Debug",
+      body: `ID: ${lastFocusedId} | Found: ${!!element}`,
+      duration: 5000
+    });
+
     if (element) {
       const timer = setTimeout(() => {
         const el = document.getElementById(lastFocusedId);
@@ -128,16 +135,26 @@ function Content() {
                               el.tagName === "BUTTON" || 
                               el.tagName === "SELECT";
                               
+          let focusedEl: HTMLElement | null = null;
           if (isFocusable) {
             el.focus();
+            focusedEl = el;
           } else {
             const focusableChild = el.querySelector('[tabindex="0"], .Focusable, input, button, select');
             if (focusableChild) {
               (focusableChild as HTMLElement).focus();
+              focusedEl = focusableChild as HTMLElement;
             } else {
               el.focus();
+              focusedEl = el;
             }
           }
+          
+          toaster.toast({
+            title: "Focus Attempt",
+            body: `Focused: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className.split(" ").slice(0,2).join(".")) : "none"}`,
+            duration: 5000
+          });
         }
       }, 50);
       setFocusRestored(true);
