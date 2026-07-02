@@ -840,10 +840,9 @@ function Content() {
                           {protonKey.split(',').map((k, index, arr) => (
                       <Focusable key={index} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
+                          {...focusProps(`proton-key-${index}`)}
                           // @ts-ignore
                           focusable={true}
-                          onFocus={() => setFocusedBtn(`proton-key-${index}`)}
-                          onBlur={() => setFocusedBtn(null)}
                           onActivate={() => {
                             setWaitingProtonKey(index);
                             call("wait_for_hotkey").then((res: any) => {
@@ -880,10 +879,9 @@ function Content() {
                         </Focusable>
                         {index > 0 && (
                           <Focusable
+                            {...focusProps(`proton-key-del-${index}`)}
                             // @ts-ignore
                             focusable={true}
-                            onFocus={() => setFocusedBtn(`proton-key-del-${index}`)}
-                            onBlur={() => setFocusedBtn(null)}
                             onActivate={() => {
                               const newKeysList = protonKey.split(',');
                               newKeysList.splice(index, 1);
@@ -905,10 +903,9 @@ function Content() {
                         )}
                         {index === 0 && arr.length < 3 && (
                           <Focusable
+                            {...focusProps(`proton-key-add`)}
                             // @ts-ignore
                             focusable={true}
-                            onFocus={() => setFocusedBtn(`proton-key-add`)}
-                            onBlur={() => setFocusedBtn(null)}
                             onActivate={() => {
                               const newKeysList = [...protonKey.split(','), "page_down"];
                               updateSettings(enabled, speed, mode, presets, false, protonToggle, newKeysList.join(','));
@@ -1021,10 +1018,9 @@ function Content() {
                             {Object.entries(globalPresetLists).map(([name, pList]) => (
                               <Focusable key={name} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
                                 <Focusable
+                                  {...focusProps(`gload-${name}`)}
                                   // @ts-ignore
                                   focusable={true}
-                                  onFocus={() => setFocusedBtn(`gload-${name}`)}
-                                  onBlur={() => setFocusedBtn(null)}
                                   onActivate={() => updateSettings(enabled, speed, mode, pList)}
                                   onClick={() => updateSettings(enabled, speed, mode, pList)}
                                   style={{
@@ -1039,10 +1035,9 @@ function Content() {
                                 </Focusable>
                                 {name !== "Standard" && (
                                   <Focusable
+                                    {...focusProps(`gdel-${name}`)}
                                     // @ts-ignore
                                     focusable={true}
-                                    onFocus={() => setFocusedBtn(`gdel-${name}`)}
-                                    onBlur={() => setFocusedBtn(null)}
                                     onActivate={() => deleteGlobalPresetList(name)}
                                     onClick={() => deleteGlobalPresetList(name)}
                                     style={{
@@ -1060,6 +1055,7 @@ function Content() {
                         )}
 
                         <TextField
+                          {...focusProps('global-preset-name-input')}
                           value={globalPresetName}
                           onChange={(e: any) => setGlobalPresetName(e.target.value)}
                           // @ts-ignore
@@ -1067,10 +1063,9 @@ function Content() {
                         />
                         
                         <Focusable
+                          {...focusProps('gsave')}
                           // @ts-ignore
                           focusable={true}
-                          onFocus={() => setFocusedBtn('gsave')}
-                          onBlur={() => setFocusedBtn(null)}
                           onActivate={() => saveGlobalPresetList()}
                           onClick={() => saveGlobalPresetList()}
                           style={{
@@ -1090,10 +1085,9 @@ function Content() {
                     
                     <Focusable style={{ display: 'flex', gap: '6px', marginBottom: presets.length > 0 ? '6px' : '0' }} flow-children="horizontal">
                       <Focusable
+                        {...focusProps('save')}
                         // @ts-ignore
                         focusable={true}
-                        onFocus={() => setFocusedBtn('save')}
-                        onBlur={() => setFocusedBtn(null)}
                         onActivate={() => {
                           if (!presets.find(p => p.speed === speed)) {
                             const newPresets = [...presets, { speed, key: null }].sort((a, b) => a.speed - b.speed);
@@ -1116,10 +1110,9 @@ function Content() {
                       </Focusable>
                       {presets.length > 0 && (
                         <Focusable
+                          {...focusProps('delete-all')}
                           // @ts-ignore
                           focusable={true}
-                          onFocus={() => setFocusedBtn('delete-all')}
-                          onBlur={() => setFocusedBtn(null)}
                           onActivate={() => updateSettings(enabled, speed, mode, [])}
                           onClick={() => updateSettings(enabled, speed, mode, [])}
                           style={{
@@ -1136,10 +1129,9 @@ function Content() {
                     {presets.map((p, i) => (
                       <Focusable key={i} style={{ display: 'flex', gap: '6px' }} flow-children="horizontal">
                         <Focusable
+                          {...focusProps(`speed-${i}`)}
                           // @ts-ignore
                           focusable={true}
-                          onFocus={() => setFocusedBtn(`speed-${i}`)}
-                          onBlur={() => setFocusedBtn(null)}
                           onActivate={() => updateSettings(enabled, p.speed, mode, presets)}
                           onClick={() => updateSettings(enabled, p.speed, mode, presets)}
                           onSecondaryButton={() => updateSettings(enabled, speed, mode, presets.filter(item => item !== p))}
@@ -1153,10 +1145,9 @@ function Content() {
                           {p.speed}x
                         </Focusable>
                         <Focusable
+                          {...focusProps(`key-${i}`)}
                           // @ts-ignore
                           focusable={true}
-                          onFocus={() => setFocusedBtn(`key-${i}`)}
-                          onBlur={() => setFocusedBtn(null)}
                           onActivate={() => {
                             setWaitingKey(i);
                             call("wait_for_hotkey").then((res: any) => {
@@ -1237,8 +1228,7 @@ function Content() {
                     <Focusable
                       // @ts-ignore
                       focusable={true}
-                      onFocus={() => setFocusedBtn('clear-all-games')}
-                      onBlur={() => setFocusedBtn(null)}
+                      {...focusProps('clear-all-games')}
                       onActivate={() => {
                         activeGames.forEach(g => restoreGame(g.id));
                       }}
@@ -1258,12 +1248,11 @@ function Content() {
                   {activeGames.filter(g => g.mode === "native").length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <Focusable
+                        {...focusProps('toggle-native')}
                         // @ts-ignore
                         focusable={true}
                         onActivate={() => setIsNativeExpanded(!isNativeExpanded)}
                         onClick={() => setIsNativeExpanded(!isNativeExpanded)}
-                        onFocus={() => setFocusedBtn('toggle-native')}
-                        onBlur={() => setFocusedBtn(null)}
                         style={{
                           height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', cursor: 'pointer',
                           background: focusedBtn === 'toggle-native' ? '#ffffff' : 'transparent',
@@ -1281,10 +1270,9 @@ function Content() {
                         return (
                           <Focusable key={game.id} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
                             <Focusable
+                              {...focusProps(`gamen-${game.id}`)}
                               // @ts-ignore
                               focusable={true}
-                              onFocus={() => setFocusedBtn(`gamen-${game.id}`)}
-                              onBlur={() => setFocusedBtn(null)}
                               onActivate={() => {
                                 Router.CloseSideMenus();
                                 Router.Navigate(`/library/app/${game.id}`);
@@ -1304,10 +1292,9 @@ function Content() {
                               </div>
                             </Focusable>
                             <Focusable
+                              {...focusProps(`gamedeln-${game.id}`)}
                               // @ts-ignore
                               focusable={true}
-                              onFocus={() => setFocusedBtn(`gamedeln-${game.id}`)}
-                              onBlur={() => setFocusedBtn(null)}
                               onActivate={() => restoreGame(game.id)}
                               onClick={() => restoreGame(game.id)}
                               style={{
@@ -1327,12 +1314,11 @@ function Content() {
                   {activeGames.filter(g => g.mode === "proton").length > 0 && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px' }}>
                       <Focusable
+                        {...focusProps('toggle-proton')}
                         // @ts-ignore
                         focusable={true}
                         onActivate={() => setIsProtonExpanded(!isProtonExpanded)}
                         onClick={() => setIsProtonExpanded(!isProtonExpanded)}
-                        onFocus={() => setFocusedBtn('toggle-proton')}
-                        onBlur={() => setFocusedBtn(null)}
                         style={{
                           height: '26px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '4px', cursor: 'pointer',
                           background: focusedBtn === 'toggle-proton' ? '#ffffff' : 'transparent',
@@ -1350,10 +1336,9 @@ function Content() {
                         return (
                           <Focusable key={game.id} style={{ display: 'flex', gap: '2px' }} flow-children="horizontal">
                             <Focusable
+                              {...focusProps(`gamep-${game.id}`)}
                               // @ts-ignore
                               focusable={true}
-                              onFocus={() => setFocusedBtn(`gamep-${game.id}`)}
-                              onBlur={() => setFocusedBtn(null)}
                               onActivate={() => {
                                 Router.CloseSideMenus();
                                 Router.Navigate(`/library/app/${game.id}`);
@@ -1373,10 +1358,9 @@ function Content() {
                               </div>
                             </Focusable>
                             <Focusable
+                              {...focusProps(`gamedelp-${game.id}`)}
                               // @ts-ignore
                               focusable={true}
-                              onFocus={() => setFocusedBtn(`gamedelp-${game.id}`)}
-                              onBlur={() => setFocusedBtn(null)}
                               onActivate={() => restoreGame(game.id)}
                               onClick={() => restoreGame(game.id)}
                               style={{
