@@ -28,7 +28,9 @@ function Content() {
   type Preset = { speed: number; key: string | null };
   const [mode, setMode] = useState<string>("native");
   const [appId, setAppId] = useState<string>("0");
-  const [showGlobalManager, setShowGlobalManager] = useState<boolean>(false);
+  const [showGlobalManager, setShowGlobalManager] = useState<boolean>(() => {
+    return localStorage.getItem("decky-speedhack-show-global-manager") === "true";
+  });
   const [globalPresetLists, setGlobalPresetLists] = useState<Record<string, Preset[]>>({});
   const [globalPresetName, setGlobalPresetName] = useState<string>("");
   const [isProtonInstalled, setIsProtonInstalled] = useState<boolean>(false);
@@ -90,6 +92,10 @@ function Content() {
     localStorage.setItem("decky-speedhack-presets-expanded", isPresetsExpanded.toString());
   }, [isPresetsExpanded]);
 
+  useEffect(() => {
+    localStorage.setItem("decky-speedhack-show-global-manager", showGlobalManager.toString());
+  }, [showGlobalManager]);
+
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
     lastFocusRef.current = focusedBtn;
@@ -137,9 +143,11 @@ function Content() {
         
         if (focusableChild) {
           focusableChild.focus();
+          focusableChild.scrollIntoView?.({ block: "nearest" });
           focusedEl = focusableChild;
         } else {
           element.focus();
+          element.scrollIntoView?.({ block: "nearest" });
           focusedEl = element;
         }
         
