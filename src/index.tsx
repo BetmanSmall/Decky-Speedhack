@@ -125,32 +125,28 @@ function Content() {
 
     if (element) {
       const timer = setTimeout(() => {
-        const d = containerRef.current?.ownerDocument || document;
-        const el = d.getElementById(lastFocusedId);
-        if (el) {
-          const isFocusable = el.getAttribute("tabindex") === "0" || 
-                              el.classList.contains("Focusable") || 
-                              el.tagName === "INPUT" || 
-                              el.tagName === "BUTTON" || 
-                              el.tagName === "SELECT";
-                              
-          let focusedEl: HTMLElement | null = null;
-          if (isFocusable) {
-            el.focus();
-            focusedEl = el;
+        const isFocusable = element.getAttribute("tabindex") === "0" || 
+                            element.classList.contains("Focusable") || 
+                            element.tagName === "INPUT" || 
+                            element.tagName === "BUTTON" || 
+                            element.tagName === "SELECT";
+                            
+        let focusedEl: HTMLElement | null = null;
+        if (isFocusable) {
+          element.focus();
+          focusedEl = element;
+        } else {
+          const focusableChild = element.querySelector('[tabindex="0"], .Focusable, input, button, select');
+          if (focusableChild) {
+            (focusableChild as HTMLElement).focus();
+            focusedEl = focusableChild as HTMLElement;
           } else {
-            const focusableChild = el.querySelector('[tabindex="0"], .Focusable, input, button, select');
-            if (focusableChild) {
-              (focusableChild as HTMLElement).focus();
-              focusedEl = focusableChild as HTMLElement;
-            } else {
-              el.focus();
-              focusedEl = el;
-            }
+            element.focus();
+            focusedEl = element;
           }
-          
-          console.log(`[Speedhack Focus Debug] Focus target: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className) : "none"}`);
         }
+        
+        console.log(`[Speedhack Focus Debug] Focus target: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className) : "none"}`);
       }, 50);
       setFocusRestored(true);
       return () => clearTimeout(timer);
