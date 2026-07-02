@@ -119,11 +119,7 @@ function Content() {
     }
     const element = document.getElementById(lastFocusedId);
     
-    toaster.toast({
-      title: "Focus Debug",
-      body: `ID: ${lastFocusedId} | Found: ${!!element}`,
-      duration: 5000
-    });
+    console.log(`[Speedhack Focus Debug] ID from storage: ${lastFocusedId}, element found: ${!!element}`);
 
     if (element) {
       const timer = setTimeout(() => {
@@ -150,11 +146,7 @@ function Content() {
             }
           }
           
-          toaster.toast({
-            title: "Focus Attempt",
-            body: `Focused: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className.split(" ").slice(0,2).join(".")) : "none"}`,
-            duration: 5000
-          });
+          console.log(`[Speedhack Focus Debug] Focus target: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className) : "none"}`);
         }
       }, 50);
       setFocusRestored(true);
