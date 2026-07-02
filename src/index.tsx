@@ -147,8 +147,8 @@ function Content() {
         }
         
         console.log(`[Speedhack Focus Debug] Focus target: ${focusedEl ? (focusedEl.tagName + "." + focusedEl.className) : "none"}`);
+        setFocusRestored(true);
       }, 50);
-      setFocusRestored(true);
       return () => clearTimeout(timer);
     }
   }, [enabled, mode, appId, activeGames, presets, globalPresetLists, focusRestored]);
