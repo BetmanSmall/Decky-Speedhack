@@ -96,6 +96,19 @@ function Content() {
     localStorage.setItem("decky-speedhack-show-global-manager", showGlobalManager.toString());
   }, [showGlobalManager]);
 
+  const lastPopulatedAppId = useRef<string>("");
+  useEffect(() => {
+    if (appId !== "0" && appId !== lastPopulatedAppId.current) {
+      // @ts-ignore
+      const details = window.appDetailsStore?.GetAppDetails(parseInt(appId));
+      const gameName = details?.strDisplayName || "";
+      if (gameName) {
+        setGlobalPresetName(gameName);
+        lastPopulatedAppId.current = appId;
+      }
+    }
+  }, [appId, showGlobalManager]);
+
   const lastFocusRef = useRef<string | null>(null);
   useEffect(() => {
     lastFocusRef.current = focusedBtn;
